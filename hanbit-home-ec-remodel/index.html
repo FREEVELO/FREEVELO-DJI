@@ -50,19 +50,23 @@ td.g{color:var(--sage);font-weight:600}
 .steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;max-width:none}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .small{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;align-items:center;gap:10px;font-size:14px}.bar i{display:block;height:14px;background:var(--sage);border-radius:3px;min-width:2px}.bar b{text-align:right;white-space:nowrap;font-weight:600}
+td.num{text-align:right;white-space:nowrap}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.gal figure{flex:0 0 min(86%,560px);scroll-snap-align:start;margin:0}.gal img{background:#fff}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 5.5em}.bar i{grid-column:1/-1;order:3}}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="wrap">
 <h1>한빛중학교 가정실습실 리모델링안 — 해충이 숨을 곳·먹을 것·들어올 길을 없앤 실습실</h1>
-<p class="sub">현장 사진 13장과 영상 1개를 바탕으로 만든 개념 설계와 3D 렌더링입니다. 학생 조리 아일랜드 8개(각각 싱크·2구 인덕션·후드), 교사 시연대, 양쪽 벽 세척·가전 카운터, 밀폐형 수납 벽으로 구성했습니다.</p>
+<p class="sub">현장 사진 13장과 영상 1개를 바탕으로 만든 개념 설계와 3D 렌더링입니다. 학생 조리 아일랜드 8개(각각 싱크·2구 인덕션·후드), 교사 시연대, 양쪽 벽 제빵 오븐 카운터(오븐 8대), 밀폐형 수납 벽으로 구성했습니다. SketchUp용 3D 파일, A3 도면 5장, 개산 공사비를 함께 만들었습니다.</p>
 <div class="meta"><span>작성 2026-12-02</span><span>실 규모 추정 약 15 × 9 m (실측 필요)</span><span>렌더링: Blender Cycles 실사 렌더(개념 모델), 시공 도면 아님</span></div>
 <figure><img src="img/overview.jpg" alt="리모델링 후 가정실습실 전경 렌더: 중앙에 싱크와 인덕션을 갖춘 조리 아일랜드 8개, 각 아일랜드 위 스테인리스 후드"></figure>
 </div></header>
 
 <nav class="scroll" aria-label="목차">
-<a href="#weak">먼저 짚을 약점</a><a href="#now">현황 진단</a><a href="#principle">설계 원칙</a><a href="#render">렌더링</a><a href="#plan">평면 배치</a><a href="#spec">변경 사양</a><a href="#phase">단계별 추진</a><a href="#ref">근거·확인 필요</a>
+<a href="#weak">먼저 짚을 약점</a><a href="#now">현황 진단</a><a href="#principle">설계 원칙</a><a href="#render">렌더링</a><a href="#plan">평면 배치</a><a href="#spec">변경 사양</a><a href="#phase">단계별 추진</a><a href="#cost">공사비</a><a href="#dwg">도면·파일</a><a href="#ref">근거·확인 필요</a>
 </nav>
 
 <section class="band warn" id="weak"><div class="wrap">
@@ -75,7 +79,8 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <li><b>아일랜드마다 싱크를 두려면 바닥 배수 공사가 가장 큰 공사입니다.</b> 아일랜드 8개의 배수관을 바닥 슬래브 속으로 벽체 배수관까지 경사를 주어 연결해야 합니다. 기존 바닥 트렌치를 배관 경로로 쓸 수 있는지, 반지하라면 슬래브 아래가 어떤 구조인지 확인해야 합니다. 안 되면 싱크마다 배수 펌프를 달아야 하는데, 소음이 나고 고장과 막힘 위험이 있습니다. <span class="tag">확인 필요</span></li>
 <li><b>배수구가 8개 늘면 해충이 들어올 수 있는 구멍도 8개 늡니다.</b> 방학 중에는 트랩의 물(봉수)이 말라 배수관이 그대로 열립니다. 봉수 보충 규칙이나 봉수 보충 장치가 있어야 합니다.</li>
 <li><b>아일랜드 후드 8대에는 천장 속 덕트와 외벽 배기구가 필요합니다.</b> 덕트 경로와 배기 위치는 설비 설계에서 확인해야 하며, 비용이 큰 항목입니다.</li>
-<li><b>가스를 인덕션으로 바꾸면 전기 용량을 늘려야 합니다.</b> 2구 인덕션 9대(아일랜드 8 + 시연대 1)를 동시에 쓰면 수십 kW가 필요합니다(대당 약 3~7 kW로 추정). 수전 용량 검토가 먼저입니다. <span class="tag">확인 필요</span></li>
+<li><b>가스를 인덕션으로 바꾸면 전기 용량을 늘려야 합니다.</b> 2구 인덕션 9대(아일랜드 8 + 시연대 1)와 제빵 오븐 8대를 함께 쓰면 수십 kW가 필요합니다(기기당 약 3~7 kW로 추정). 공사비에는 수전 용량 증설이 빠져 있습니다. 수전 용량 검토가 먼저입니다. <span class="tag">확인 필요</span></li>
+<li><b>제빵 오븐은 열과 증기를 냅니다.</b> 오븐이 창 앞에 있어 후드를 달기 어렵습니다. 콘덴싱(증기 응축) 기능이 있는 기종인지, 따로 배기가 필요한지 기종을 정할 때 확인해야 합니다.</li>
 <li><b>아일랜드 사이 통로는 약 1.2 m입니다.</b> 양쪽에 학생이 서서 작업하면 지나가기 빠듯합니다. 실측 뒤 아일랜드 수를 7개로 줄일지 검토가 필요합니다.</li>
 <li><b>치수는 사진으로 추정했습니다.</b> 약 15 × 9 m(교실 1.5칸 규모)로 보았습니다. 렌더는 배치와 분위기를 보여 주는 개념 모델입니다.</li>
 </ul>
@@ -109,14 +114,14 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <div class="grid2">
 <figure class="card"><img src="img/back.jpg" alt="뒤쪽에서 앞 칠판 방향으로 본 렌더"><figcaption>뒤쪽에서 칠판 방향: 아일랜드 8개 너머 교사 시연대가 보입니다. 시연대 위 오버헤드 카메라 화면을 TV 2대로 보여 줍니다.</figcaption></figure>
 <figure class="card"><img src="img/station.jpg" alt="학생 조리 아일랜드 근접 렌더"><figcaption>학생 조리 아일랜드: 한쪽 끝에 언더마운트 싱크, 다른 쪽 끝에 2구 인덕션과 매달림 후드를 두고 가운데를 작업대로 씁니다. 하부장은 스테인리스 다리 위에 띄웠고, 아일랜드마다 색 번호판이 있습니다.</figcaption></figure>
-<figure class="card"><img src="img/wide.jpg" alt="뒤쪽 모서리에서 본 대각선 렌더"><figcaption>대각선 뷰: 양쪽 벽 카운터는 대형 싱크 4조의 세척 구역과 오븐·밥솥 가전 구역으로 바꿨습니다.</figcaption></figure>
+<figure class="card"><img src="img/wide.jpg" alt="뒤쪽 모서리에서 본 대각선 렌더"><figcaption>대각선 뷰: 양쪽 벽 카운터에는 제빵 컨벡션 오븐만 4대씩 두고, 오븐 사이는 냉각·성형 작업 공간으로 비웠습니다.</figcaption></figure>
 <figure class="card"><img src="img/overview.jpg" alt="앞쪽에서 본 전경 렌더"><figcaption>전경: 벽은 밝은 웜화이트, 기둥과 칠판 벽은 세이지색으로 마감해 현재의 짙은 오렌지보다 오염이 잘 보이게 했습니다.</figcaption></figure>
 </div>
 </div></section>
 
 <section class="band" id="plan"><div class="wrap">
-<h2>평면 배치 (개념, 약 15 × 9 m)</h2>
-<div class="fig" style="aspect-ratio:15/9.6;min-height:0;width:100%"><svg id="planfig" role="img" aria-label="실습실 평면 배치도"></svg></div>
+<h2>평면 배치 (도면 A-01, 약 15 × 9 m)</h2>
+<img src="drawings/A-01.png" alt="평면도 A-01: 조리 아일랜드 8조, 벽 오븐 카운터, 시연대, 수납장 배치와 치수" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:#fff">
 <p class="small" style="margin-top:10px">아일랜드 1.2 × 1.8 m, 통로 약 1.2 m. 출입문 위치는 사진으로 확인되지 않아 표시하지 않았습니다. 손 씻기 전용 세면대는 출입문 옆에 두는 것을 권장합니다.</p>
 </div></section>
 
@@ -125,9 +130,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <table class="stack"><thead><tr><th>항목</th><th>현재</th><th>변경</th><th>위생 효과</th></tr></thead><tbody>
 <tr><td>하부장</td><td>MDF 문짝, 바닥 직접 설치</td><td>STS304 몸체, HPL 문짝, 다리 150 mm</td><td class="g">흡습 부패 없음, 하부 청소 가능</td></tr>
 <tr><td>상판</td><td>인조대리석 + 별도 창대</td><td>일체형 상판, 백스플래시와 창대를 이음매 없이</td><td class="g">이음매 적체 제거</td></tr>
-<tr><td>싱크</td><td>벽면 오버마운트 볼</td><td>아일랜드마다 1개(8개) + 벽면 세척용 대형 4개. 언더마운트 STS 볼, 배수 트랩, 거름망</td><td class="g">테두리 틈 제거, 배수구 유입 차단</td></tr>
+<tr><td>싱크</td><td>벽면 오버마운트 볼</td><td>아일랜드마다 1개(8개) + 시연대 1개. 벽 카운터 싱크는 철거. 언더마운트 STS 볼, 봉수 보충형 트랩, 거름망</td><td class="g">테두리 틈 제거, 배수구 유입 차단</td></tr>
 <tr><td>가열</td><td>가스레인지 2구, 순간온수기(가스)</td><td>2구 인덕션 × 9 (아일랜드 8 + 시연대 1), 전기온수기 또는 중앙급탕</td><td class="g">연소가스와 노출 가스 배관 제거</td></tr>
 <tr><td>환기</td><td>소형 벽부형 팬</td><td>아일랜드별 매달림 후드 8대 + 시연대 1대, 덕트 배기, 급기는 전열교환기</td><td class="g">습기와 결로를 줄여 곰팡이 억제</td></tr>
+<tr><td>벽 카운터</td><td>싱크 + 가스레인지</td><td>제빵 컨벡션 오븐 전용 (벽당 4대, 총 8대), STS 다리형 하부장</td><td class="g">벽 쪽 배수구·가스 배관이 없어져 유입 경로가 줄어듦</td></tr>
 <tr><td>바닥</td><td>테라조 + 금속 트렌치</td><td>에폭시 또는 우레탄 무이음 + 100 mm 코브, 트렌치 밀폐</td><td class="g">물청소 가능, 서식처 제거</td></tr>
 <tr><td>실습대</td><td>칸막이 하부 수납형 책상</td><td>조리 아일랜드 1.2 × 1.8 m × 8개. STS 하부장 다리형, 바닥 매립 급배수·전원</td><td class="g">조별로 씻고 조리해 이동 중 흘림이 줄어듦, 하부 청소 가능</td></tr>
 <tr><td>수납</td><td>목재 유리장 + 목재 하부장</td><td>밀폐 개스킷 수납장, 밀폐 걸레받이, 빌트인 냉장고 2대, 식기소독보관고</td><td class="g">식재료 접근 차단</td></tr>
@@ -143,7 +149,36 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <li><b>설비</b> — 바닥 급배수 매립(아일랜드 8개), 전기 용량 증설, 인덕션 전환, 후드와 배기 덕트, 가스 배관과 순간온수기 철거</li>
 <li><b>마감과 가구</b> — 무이음 바닥과 코브, 벽 도장, 조리 아일랜드·수납장 설치, 시연대와 TV 송출</li>
 </ol>
-<p class="small">공사비는 실측, 설비 용량 검토, 견적을 거쳐야 나옵니다. 이 문서에는 금액을 넣지 않았습니다.</p>
+
+</div></section>
+
+
+<section class="band" id="cost"><div class="wrap">
+<h2>개산 공사비: 약 3.0억 원 (부가세 포함, 범위 2.4억~3.6억 원)</h2>
+<p>가구·기기가 직접공사비의 64%입니다. 아일랜드 8조(5,200만 원)와 제빵 오븐 8대(2,240만 원)가 가장 큰 항목입니다. 단가 대부분은 시장가를 가정한 값이라 실측과 업체 견적으로 바꿔야 합니다. <span class="tag">확인 필요</span></p>
+<div class="bars"><div class="bar"><span>1. 철거·가설</span><i style="width:4.7%"></i><b>626만</b></div><div class="bar"><span>2. 방역·밀봉</span><i style="width:3.1%"></i><b>418만</b></div><div class="bar"><span>3. 바닥</span><i style="width:10.9%"></i><b>1,460만</b></div><div class="bar"><span>4. 벽·천장</span><i style="width:2.5%"></i><b>333만</b></div><div class="bar"><span>5. 기계설비 (급배수·후드·덕트)</span><i style="width:27.2%"></i><b>3,635만</b></div><div class="bar"><span>6. 전기</span><i style="width:7.3%"></i><b>980만</b></div><div class="bar"><span>7. 가구·기기 (아일랜드·오븐 등)</span><i style="width:100.0%"></i><b>13,365만</b></div><div class="bar"><span>8. 기타</span><i style="width:0.6%"></i><b>80만</b></div></div>
+<table style="margin-top:18px"><tbody>
+<tr><td>직접공사비</td><td class="num">2억 896만 원</td></tr>
+<tr><td>제경비 12% · 일반관리비 6% · 이윤 10% (가정 비율)</td><td class="num">6,393만 원</td></tr>
+<tr><td>공급가액</td><td class="num">2억 7,289만 원</td></tr>
+<tr><td>부가가치세 10%</td><td class="num">2,729만 원</td></tr>
+<tr><td><b>총 공사비</b></td><td class="num"><b>3억 18만 원</b></td></tr>
+</tbody></table>
+<p class="small" style="margin-top:10px">미포함: 수전 용량 증설, 설계·감리비, 석면 조사·해체, 옹벽 쪽 방습·방수, 조명·TV 교체. 단가 근거: 에폭시 바닥 ㎡당 2.5만~4.5만 원(업체 견적 블로그), 오븐 참고가 UNOX XFT133 호주 판매가 2,057 AUD. 비교 자료: 경남교육청 조리실 환기 개선은 학교당 3천만~3억 원 규모(아시아경제 2023-06-01). 항목별 내역은 <code>cost/공사비_개산.xlsx</code>에 있고, 수량·단가를 바꾸면 합계가 다시 계산됩니다.</p>
+</div></section>
+
+<section class="band" id="dwg" style="background:var(--sage2)"><div class="wrap">
+<h2>도면 세트와 SketchUp 파일</h2>
+<div class="gal">
+<figure class="card"><img src="drawings/A-02.png" alt="A-02 바닥 설비 평면도"><figcaption>A-02 바닥 설비: 싱크를 가운데 통로 쪽에 모아 배수 본관 1개로 처리</figcaption></figure>
+<figure class="card"><img src="drawings/A-03.png" alt="A-03 천장 평면도"><figcaption>A-03 천장: 후드 9대, 배기 덕트 2계통, 에어컨 이설, 급기</figcaption></figure>
+<figure class="card"><img src="drawings/A-04.png" alt="A-04 아일랜드 상세"><figcaption>A-04 조리 아일랜드 상세 1/20 (평면·정면·측면)</figcaption></figure>
+<figure class="card"><img src="drawings/A-05.png" alt="A-05 벽 전개도"><figcaption>A-05 벽 A·B 전개도: 제빵 오븐 카운터</figcaption></figure>
+</div>
+<ul style="margin-top:14px">
+<li><b>SketchUp 2017 Make:</b> <code>sketchup/hanbit_home_ec_lab.dae</code>를 파일 → 가져오기 → COLLADA로 불러옵니다. 단위 m, 아일랜드·오븐·수납장 등 23개 그룹으로 나뉘어 있습니다.</li>
+<li><b>도면 PDF:</b> <code>drawings/한빛중_가정실습실_도면_A3.pdf</code> (A3 5장). SketchUp Make는 DWG를 불러올 수 없으므로, 밑그림이 필요하면 <code>drawings/A-01.png</code>를 이미지로 가져와 1:50 축척에 맞춰 쓰면 됩니다.</li>
+</ul>
 </div></section>
 
 <section class="band" id="ref" style="background:var(--sage2)"><div class="wrap">
@@ -154,42 +189,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <li>교실 조도·환기 기준: 학교보건법 시행규칙 제3조와 별표 2 <span class="tag">확인 필요</span></li>
 <li>가스 조리기구와 실내 NO₂ 관련 연구 <span class="tag">확인 필요</span></li>
 <li>하부장 다리 띄움, 코브 마감, 무이음 바닥: 식품위생 시설에서 쓰는 해충 방제 설계 관행 <span class="tag">출처 확인 필요</span></li>
-<li>3D 렌더링: Blender 5.3 Cycles 경로추적으로 직접 모델링·렌더한 개념 이미지. 자재 색과 질감은 예시이며 실제 제품 사양이 아님 (스크립트 <code>hanbit-home-ec-remodel/model/blender_scene.py</code>)</li>
+<li>3D 렌더링·SketchUp 파일·도면: Blender 5.3 Cycles 경로추적으로 직접 모델링·렌더한 개념 이미지. 자재 색과 질감은 예시이며 실제 제품 사양이 아님 (스크립트 <code>hanbit-home-ec-remodel/model/blender_scene.py</code>)</li>
 </ul>
 </div></section>
 
-<script>{
-const s=document.getElementById('planfig');
-const L=15,W=9.6;
-const items=[
- // [x,z,w,d,fill,label]
- [1.85,0.3,11.35,0.65,'#e9ece9','세척(대형 싱크)·가전 카운터'],
- [1.85,8.05,11.35,0.65,'#e9ece9','세척·가전(오븐) 카운터'],
- [14.4,0.9,0.6,7.8,'#dfe8e3',''],
- [1.45,3.5,0.9,2.6,'#5f8f78','시연대'],
- [0,2.7,0.08,4.2,'#7a8b86',''],
-];
-const tables=[];for(const x of [4.2,6.6,9.0,11.4])for(const [z,inw] of [[3.0,1],[6.0,-1]])tables.push([x,z,inw]);
-const draw=()=>{const r=s.parentElement.getBoundingClientRect(),Wp=r.width,Hp=r.height;if(!Wp)return;const k=Math.min(Wp/(L+0.4),Hp/(W+0.4));const ox=(Wp-L*k)/2,oy=(Hp-W*k)/2;
- const X=v=>ox+v*k,Y=v=>oy+v*k,small=Wp<520;let h='';
- h+=`<rect x="${X(0)}" y="${Y(0)}" width="${L*k}" height="${W*k}" fill="none" stroke="#7a8b86" stroke-width="3"/>`;
- for(const [x,z,w,d,f] of items)h+=`<rect x="${X(x)}" y="${Y(z)}" width="${w*k}" height="${d*k}" fill="${f}" stroke="#9aa5a2"/>`;
- for(const side of [0,1])for(const i of [0,2]){const x0=1.85+i*2.8375,zz=side?8.05:0.3;for(const sx of [0.6,1.35])h+=`<rect x="${X(x0+sx-0.3)}" y="${Y(zz+0.12)}" width="${0.6*k}" height="${0.42*k}" fill="#b8c0c4"/>`;}
- for(const [x,z,inw] of tables){h+=`<rect x="${X(x-0.6)}" y="${Y(z-0.9)}" width="${1.2*k}" height="${1.8*k}" fill="#fff" stroke="#5f8f78" stroke-width="1.5" rx="2"/>`;
-  h+=`<rect x="${X(x-0.24)}" y="${Y(z+inw*0.5-0.2)}" width="${0.48*k}" height="${0.4*k}" fill="#b8c0c4"/><rect x="${X(x-0.29)}" y="${Y(z-inw*0.5-0.25)}" width="${0.58*k}" height="${0.5*k}" fill="#222"/>`;
-  h+=`<rect x="${X(x-0.45)}" y="${Y(z-inw*0.5-0.34)}" width="${0.9*k}" height="${0.68*k}" fill="none" stroke="#8a9296" stroke-dasharray="4 3"/>`;
-  for(const [a,b] of [[-0.85,-0.4],[-0.85,0.4],[0.85,-0.4],[0.85,0.4]])h+=`<circle cx="${X(x+a)}" cy="${Y(z+b)}" r="${0.17*k}" fill="#c9a272"/>`;}
- h+=`<rect x="${X(14.4)}" y="${Y(4.3)}" width="${0.6*k}" height="${1.0*k}" fill="#aab1b6"/>`;
- h+=`<circle cx="${X(13.55)}" cy="${Y(0.35)}" r="${0.18*k}" fill="#5b7f70"/><circle cx="${X(13.97)}" cy="${Y(0.35)}" r="${0.18*k}" fill="#555"/>`;
- const fs=small?11:13,t=(x,y,str,a='middle',c='currentColor')=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${a}" fill="${c}">${str}</text>`;
- h+=`<g style="fill:currentColor">`;
- h+=t(X(7.4),Y(1.35),small?'세척·가전':items[0][5]);
- h+=t(X(7.4),Y(7.85),small?'세척·가전':items[1][5]);
- h+=t(X(7.8),Y(4.5)+4,small?'조리 아일랜드 8':'조리 아일랜드 8조 — 회색 싱크 · 검정 인덕션 · 점선 후드');
- h+=`<text x="${X(1.9)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" fill="#fff" transform="rotate(-90 ${X(1.9)} ${Y(4.8)})">시연대</text>`;
- h+=`<text x="${X(0.45)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${X(0.45)} ${Y(4.8)})">칠판 · TV 2대</text>`;
- h+=`<text x="${X(14.1)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${X(14.1)} ${Y(4.8)})">${small?'수납·냉장':'밀폐 수납장 · 냉장고 2'}</text>`;
- h+=`</g>`;s.innerHTML=h;};
-const ro=new ResizeObserver(draw);ro.observe(s.parentElement);draw();
-}</script>
+
 </body></html>

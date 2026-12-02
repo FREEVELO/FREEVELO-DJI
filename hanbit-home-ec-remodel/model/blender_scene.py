@@ -11,6 +11,7 @@ from mathutils import Vector
 OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 Q = sys.argv[2] if len(sys.argv) > 2 else "final"
 VIEWS = sys.argv[3:] or ["overview", "back", "station", "wide"]
+if VIEWS == ["none"]: VIEWS = []
 os.makedirs(OUT, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -184,8 +185,9 @@ M = {
 
 col = bpy.data.collections.new("room"); scn.collection.children.link(col)
 
+TAG = "기타"
 def add_obj(name, me, mt, loc=(0, 0, 0)):
-    ob = bpy.data.objects.new(name, me); ob.location = loc
+    ob = bpy.data.objects.new(f"{TAG}|{name}", me); ob.location = loc; ob["tag"] = TAG
     if mt: me.materials.append(mt) if not me.materials else None
     col.objects.link(ob); return ob
 
@@ -272,6 +274,7 @@ def plant(px, py, z):
         st = cyl(0.003, 0.14, M["leaf"], px + 0.015 * math.cos(a), py + 0.015 * math.sin(a), z, seg=6)
 
 # ---------------------------------------------------------------- shell
+TAG = "건축_바닥벽천장"
 box(L, W, 0.05, M["floor"], L / 2, W / 2, -0.05, bv=0)
 box(L, W, 0.05, M["ceil"], L / 2, W / 2, H, bv=0)
 box(L, 0.45, 0.24, M["ceil"], L / 2, W / 2, H - 0.24, bv=0.01)  # beam bulkhead
@@ -290,6 +293,7 @@ SILL, HEAD = 1.12, 2.40
 PIERS = [1.5, 6.0, 10.4, 12.9]
 
 def long_wall(side):
+    global TAG; TAG = "창호_기둥"
     y_in = W if side else 0.0; s = -1 if side else 1     # s: direction into room
     t = 0.25
     yc = y_in - s * t / 2
@@ -322,6 +326,7 @@ def long_wall(side):
         box(b - a, CB + 0.02, 0.025, M["top"], (a + b) / 2, y_in + s * CB / 2, SILL - 0.025, bv=0.003)
 
 def counters(side):
+    global TAG; TAG = "벽카운터"
     y_in = W if side else 0.0; s = -1 if side else 1
     x0, x1 = 1.85, 13.2
     ln = x1 - x0; cx = (x0 + x1) / 2
@@ -342,37 +347,24 @@ def counters(side):
     box(ln, 0.015, SILL - TOP, M["top"], cx, yb + s * 0.008, TOP, bv=0)  # integrated backsplash
     colors = [M["red"], M["yellow"], M["blue"], M["green"]]
     sw = ln / 4
-    for i in range(4):
-        sx0 = x0 + i * sw
-        if i in (0, 2):   # 세척 구역: 대형 싱크 2조
-            for sk in (sx0 + 0.6, sx0 + 1.35):
-                sink_cut(ctop, sk, ym, 0.6, 0.42)
-                fx, fy = sk, yb + s * 0.07
-                cyl(0.022, 0.03, M["sts"], fx, fy, TOP, seg=24)
-                cyl(0.012, 0.32, M["sts"], fx, fy, TOP, seg=16)
-                box(0.022, 0.2, 0.022, M["sts"], fx, fy + s * 0.1, TOP + 0.31, bv=0.008)
-                cyl(0.011, 0.07, M["sts"], fx, fy + s * 0.2, TOP + 0.25, seg=16)
-            cyl(0.035, 0.18, M["soap"], sx0 + 0.18, yb + s * 0.07, TOP, seg=24)
-            cyl(0.012, 0.04, M["paper"], sx0 + 0.18, yb + s * 0.07, TOP + 0.18, seg=12)
-            # dish drying rack
-            box(0.5, 0.35, 0.02, M["stsdark"], sx0 + 2.2, ym, TOP, bv=0.003)
-            for k in range(5): box(0.004, 0.3, 0.12, M["sts"], sx0 + 2.0 + k * 0.1, ym, TOP + 0.02, bv=0)
-            for k in range(3): cyl(0.11, 0.012, M["paper"], sx0 + 2.05 + k * 0.1, ym, TOP + 0.03, seg=32).rotation_euler = (0, math.pi / 2.3, 0)
-        else:             # 가전 구역: 컨벡션 오븐 / 전기밥솥
-            if side:
-                for k in range(2):
-                    ox = sx0 + 0.6 + k * 0.85
-                    box(0.6, 0.55, 0.45, M["sts"], ox, ym, TOP, bv=0.006)
-                    box(0.42, 0.01, 0.3, M["black"], ox - 0.05, ym + s * 0.28, TOP + 0.08, bv=0.003)
-                    box(0.06, 0.012, 0.3, M["stsdark"], ox + 0.24, ym + s * 0.28, TOP + 0.08, bv=0.002)
-            else:
-                for k in range(2):
-                    cyl(0.17, 0.25, M["ac"], sx0 + 0.6 + k * 0.6, ym, TOP, seg=48)
-                    cyl(0.16, 0.04, M["stsdark"], sx0 + 0.6 + k * 0.6, ym, TOP + 0.25, seg=48)
-            box(0.42, 0.3, 0.018, M["board_w"], sx0 + 2.2, ym + s * 0.02, TOP, bv=0.004)
-            cyl(0.05, 0.14, M["sts"], sx0 + 2.6, yb + s * 0.09, TOP, seg=24)
-            for k, dx in enumerate((-0.015, 0.012, 0.0)):
-                cyl(0.006, 0.26, M["wood"] if k != 1 else M["rubber"], sx0 + 2.6 + dx, yb + s * 0.09 + dx, TOP + 0.05, seg=8)
+    for i in range(4):        # 벽 카운터: 제빵 오븐 4대 (컨벡션, 4~5단 트레이)
+        TAG = f"제빵오븐_{'B' if side else 'A'}{i + 1}"
+        ox = x0 + (i + 0.5) * sw
+        ow, od, oh = 0.75, 0.62, 0.58
+        box(ow, od, 0.04, M["rubber"], ox, ym, TOP, bv=0.004)                     # feet plinth
+        box(ow, od, oh, M["sts"], ox, ym, TOP + 0.04, bv=0.008)
+        fy = ym + s * od / 2
+        box(0.52, 0.012, 0.42, M["black"], ox - 0.07, fy + s * 0.004, TOP + 0.10, bv=0.004)   # glass door
+        box(0.42, 0.006, 0.32, M["grille"], ox - 0.07, fy + s * 0.009, TOP + 0.15, bv=0)        # trays visible
+        box(0.03, 0.03, 0.34, M["stsdark"], ox + 0.17, fy + s * 0.025, TOP + 0.14, bv=0.01)     # handle
+        box(0.14, 0.012, 0.48, M["rubber"], ox + 0.29, fy + s * 0.004, TOP + 0.08, bv=0.003)    # control panel
+        for k2 in range(3): cyl(0.018, 0.012, M["sts"], 0, 0, 0, seg=24).location = (ox + 0.29, fy + s * 0.012, TOP + 0.45 - k2 * 0.12)
+        for o in list(col.objects)[-3:]: o.rotation_euler = (math.pi / 2, 0, 0)
+        # 냉각 랙 + 반죽 볼 (작업 공간)
+        TAG = "벽카운터_소품"
+        box(0.45, 0.33, 0.02, M["stsdark"], ox + 0.9 if i < 3 else ox - 0.9, ym, TOP, bv=0.003)
+        if i % 2 == 0: bowl(0.16, 0.09, M["sts"], ox - 0.85, ym, TOP)
+    TAG = "벽카운터"
     # pedal bins
     for j in range(2):
         bx = x1 + 0.35 + j * 0.42; by = y_in + s * 0.45
@@ -380,6 +372,7 @@ def counters(side):
         cyl(0.175, 0.03, M["sts"], bx, by, 0.57, seg=48)
         box(0.12, 0.06, 0.02, M["rubber"], bx, by + s * 0.18, 0.0, bv=0.004)
     # herbs on sill
+    TAG = "소품_화분"
     for a, b in WINS[:2]:
         for k in range(3):
             px = a + 0.6 + k * 0.35; py = y_in + s * 0.14
@@ -389,6 +382,7 @@ def counters(side):
 long_wall(0); long_wall(1); counters(0); counters(1)
 
 # ---------------------------------------------------------------- back wall storage (x = L)
+TAG = "수납장_냉장고"
 d = 0.6; xs = L - d / 2; y0, y1 = 1.0, W - 1.0; n = 12; cw = (y1 - y0) / n
 box(d, y1 - y0, 0.1, M["cove"], xs, (y0 + y1) / 2, 0, bv=0)
 for i in range(n):
@@ -420,6 +414,7 @@ for k, m in enumerate([M["apron_r"], M["apron_n"], M["apron_r"]]):
     box(0.015, 0.28, 0.6, m, L - d - 0.02, W - 1.2 - k * 0.32, 1.05, bv=0)
 
 # ---------------------------------------------------------------- front wall (x = 0)
+TAG = "칠판_TV_시연대"
 box(0.03, 6.2, H, M["accent"], 0.015, W / 2, 0, bv=0)
 box(0.04, 4.3, 1.25, M["frame"], 0.04, W / 2, 0.85, bv=0.006)
 box(0.03, 4.2, 1.17, M["board"], 0.065, W / 2, 0.89, bv=0.002)
@@ -457,6 +452,7 @@ def stool(x, y):
 COLS = [M["red"], M["yellow"], M["blue"], M["green"]]
 def island(x, y, idx, inward):
     """학생 조리 아일랜드 1.2(x) × 1.8(y): 싱크 + 2구 인덕션 + 후드. inward=+1이면 싱크가 +y쪽"""
+    global TAG; TAG = f"조리아일랜드_{idx + 1}"
     ix, iy = 1.2, 1.8
     for a in (-1, 1):
         for b in (-1, 1): cyl(0.025, 0.15, M["sts"], x + a * (ix / 2 - 0.07), y + b * (iy / 2 - 0.07), 0, seg=16)
@@ -507,6 +503,7 @@ for tx in (4.2, 6.6, 9.0, 11.4):
     for ty, inward in ((3.0, 1), (6.0, -1)): island(tx, ty, k, inward); k += 1
 
 # ---------------------------------------------------------------- ceiling services
+TAG = "천장설비"
 LEDS = [(x, y) for y in (1.6, 3.5, 5.5, 7.4) for x in (1.8, 4.2, 6.6, 9.0, 11.4, 13.6)]
 for x, y in LEDS:
     box(1.2, 0.2, 0.03, M["frame"], x, y, H - 0.03, bv=0.003)
@@ -521,6 +518,7 @@ for x in (3.0, 7.5, 12.0): box(0.6, 0.6, 0.02, M["grille"], x, W / 2 + 0.7, H - 
 for x, y in ((2.5, 4.5), (7.0, 1.6), (7.0, 7.4), (11.5, 4.5)): cyl(0.06, 0.04, M["ac"], x, y, H - 0.04, seg=32)
 
 # ---------------------------------------------------------------- exterior
+TAG = "외부_참고"
 plane(80, 80, M["ground"], L / 2, W / 2, -0.06)
 box(L + 10, 0.6, 4.5, M["stone"], L / 2, W + 1.6, -0.1, bv=0)                # retaining wall (옹벽쪽)
 box(L + 12, 1.0, 9.0, M["brick"], L / 2, -9.0, -0.1, bv=0)                   # facing school building
