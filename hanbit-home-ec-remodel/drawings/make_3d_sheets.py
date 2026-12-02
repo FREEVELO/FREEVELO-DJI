@@ -25,7 +25,7 @@ pages = []
 for no, title, key in SHEETS:
     L = LAB[key]; w, h = L["w"], L["h"]
     # image box on paper
-    bx, by, bw, bh = 18, 28, PW - 36, PH - 28 - 52
+    bx, by, bw, bh = 18, 28, PW - 36, PH - 28 - 54
     s = min(bw / w, bh / h); iw, ih = w * s, h * s; ix, iy = bx + (bw - iw) / 2, by + (bh - ih) / 2
     img = base64.b64encode(open(os.path.join(HERE, "3d", key + ".png"), "rb").read()).decode()
     o = frame(no, title)
@@ -51,6 +51,14 @@ for no, title, key in SHEETS:
         o.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="0.9" fill="#c0392b"/>')
         o.append(f'<polyline points="{px:.1f},{py:.1f} {lx:.1f},{ly:.1f} {lx + side * 14:.1f},{ly:.1f}" fill="none" stroke="#c0392b" stroke-width="0.3"/>')
         o.append(f'<text x="{lx + side * 15:.1f}" y="{ly+1:.1f}" font-size="3" text-anchor="{anc}" stroke="#fff" stroke-width="1.4" paint-order="stroke" font-weight="600">{lb["t"]}</text>')
+    leg = LAB.get("_legend", [])
+    o.append('<text x="18" y="252" font-size="3.2" font-weight="700">마감 범례</text>')
+    for k, e in enumerate(leg):
+        col_, row = k // 5, k % 5
+        x0, y0 = 18 + col_ * 92, 256 + row * 6.0
+        r, g, b_ = (int(v * 255) for v in e["c"])
+        o.append(f'<rect x="{x0}" y="{y0}" width="7" height="4.2" fill="rgb({r},{g},{b_})" stroke="#333" stroke-width="0.25"/>')
+        o.append(f'<text x="{x0 + 9.5}" y="{y0 + 3.3}" font-size="2.7">{e["t"]}</text>')
     pages.append(f'<section class="pg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {PW} {PH}" width="{PW}mm" height="{PH}mm" font-family="{FONT}"><rect width="{PW}" height="{PH}" fill="#fff"/>{"".join(o)}</svg></section>')
 html = ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>한빛중 가정실습실 3D 도면</title>'
         '<style>@page{size:A3 landscape;margin:0}body{margin:0}.pg{width:420mm;height:297mm;page-break-after:always;overflow:hidden}</style></head><body>' + "".join(pages) + '</body></html>')

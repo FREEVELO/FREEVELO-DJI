@@ -10,17 +10,11 @@ exec(open(os.path.join(HERE, "blender_scene.py"), encoding="utf-8").read())
 from bpy_extras.object_utils import world_to_camera_view
 os.makedirs(OUT3D, exist_ok=True)
 
-def srgb(c): return (c * 12.92) if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
-FALL = {"beech_tex": (0.78, 0.60, 0.42), "board_tex": (0.70, 0.52, 0.36), "plaster_tex": (0.93, 0.91, 0.87),
-        "sage_tex": (0.60, 0.73, 0.66), "epoxy_floor_tex": (0.74, 0.76, 0.75), "ceiling_tile": (0.93, 0.93, 0.92),
-        "window_glass": (0.75, 0.86, 0.90), "towel_check": (0.88, 0.78, 0.78), "led_panel": (1, 1, 0.95),
-        "beech": (0.78, 0.60, 0.42), "cutting_board": (0.80, 0.64, 0.44), "roller_blind": (0.90, 0.88, 0.83)}
+sys.path.insert(0, HERE)
+import palette
 for m in bpy.data.materials:
-    if m.name in FALL: c = FALL[m.name]
-    else:
-        try: c = tuple(min(1, srgb(x)) for x in m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3])
-        except Exception: c = (0.8, 0.8, 0.8)
-    m.diffuse_color = (*c, 0.35 if "glass" in m.name else 1.0)
+    c, al, _ = palette.color_of(m)
+    m.diffuse_color = (*[palette.lin(x) for x in c], al)
 
 for ob in bpy.data.objects:
     for md in ob.modifiers:
@@ -120,5 +114,6 @@ shoot("iso_oven", 2400, 1400, [
     ("제빵 컨벡션 오븐 750×620×580", (OVENS_X[0], W - 0.62, 1.5)), ("냉각 랙 + 베이킹 트레이", (OVENS_X[0] + 0.9, W - 0.62, 0.92)),
     ("STS 하부장 (다리 H150)", (3.0, W - 0.95, 0.5)), ("일체형 상판·백스플래시 (창대 H1120까지)", (4.6, W - 0.31, 1.05)),
     ("방충망 창 + 롤스크린", (4.0, W, 2.0)), ("전용 콘센트", (OVENS_X[1] - 0.55, W - 0.31, 0.97))])
+labels["_legend"] = [{"t": t, "c": list(c)} for t, c in palette.legend()]
 json.dump(labels, open(os.path.join(OUT3D, "labels.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("done")

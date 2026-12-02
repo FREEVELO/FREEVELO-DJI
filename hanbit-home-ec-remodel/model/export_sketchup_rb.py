@@ -26,13 +26,11 @@ def layer_of(tag, ob):
     if tag == "건축_바닥벽천장" and ob.matrix_world.translation.z > 2.6: return "A_천장"
     return LAYER_KO.get(tag, "S_소품")
 
-def srgb(c): return (c * 12.92) if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+sys.path.insert(0, HERE)
+import palette
 def mat_color(m):
-    if m.name in FALLBACK: return FALLBACK[m.name], (0.35 if "glass" in m.name else 1.0)
-    try:
-        b = m.node_tree.nodes["Principled BSDF"]; c = b.inputs["Base Color"].default_value
-        return tuple(min(1, srgb(x)) for x in c[:3]), 1.0
-    except Exception: return (0.8, 0.8, 0.8), 1.0
+    c, al, ko = palette.color_of(m)
+    return c, al, (ko or m.name)
 
 for ob in bpy.data.objects:
     for md in ob.modifiers:
@@ -51,7 +49,7 @@ def geom(ob):
         mn = me.materials[p.material_index].name if me.materials else "default"
         polys.setdefault(mn, []).append([i + 1 for i in p.vertices])
     for mn in polys:
-        if mn not in mats: mats[mn] = mat_color(bpy.data.materials[mn]) if mn in bpy.data.materials else ((0.8, 0.8, 0.8), 1.0)
+        if mn not in mats: mats[mn] = mat_color(bpy.data.materials[mn]) if mn in bpy.data.materials else ((0.8, 0.8, 0.8), 1.0, mn)
     gid = f"G{len(geoms):04d}"
     geoms[key] = (gid, vs, polys); ev.to_mesh_clear(); return gid
 
@@ -72,11 +70,11 @@ o = ["# encoding: UTF-8",
      "module HanbitHomeEcLab",
      "  M = Sketchup.active_model",
      "  MATS = {}",
-     "  def self.mat(name, r, g, b, a)",
+     "  def self.mat(key, name, r, g, b, a)",
      "    m = M.materials[name] || M.materials.add(name)",
      "    m.color = Sketchup::Color.new((r * 255).round, (g * 255).round, (b * 255).round)",
      "    m.alpha = a if a < 1.0",
-     "    MATS[name] = m",
+     "    MATS[key] = m",
      "  end",
      "  def self.defn(name, pts, polys)",
      "    d = M.definitions.add(name)",
@@ -98,8 +96,8 @@ o = ["# encoding: UTF-8",
      "    M.options['UnitsOptions']['LengthFormat'] = 0 rescue nil",
      "    layers = {}",
      "    lay = lambda { |n| layers[n] ||= (M.layers[n] || M.layers.add(n)) }"]
-for n, (c, a) in mats.items():
-    o.append(f"    mat('{rs(n)}', {f(c[0])}, {f(c[1])}, {f(c[2])}, {f(a)})")
+for n, (c, a, ko) in mats.items():
+    o.append(f"    mat('{rs(n)}', '{rs(ko)}', {f(c[0])}, {f(c[1])}, {f(c[2])}, {f(a)})")
 o.append("    D = {} unless defined?(D)")
 o.append("    defs = {}")
 for key, (gid, vs, polys) in geoms.items():

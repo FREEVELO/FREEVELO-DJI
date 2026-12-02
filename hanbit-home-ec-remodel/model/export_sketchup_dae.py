@@ -12,16 +12,11 @@ sys.argv = ["blender_scene.py", "/tmp", "draft", "none"]
 exec(open(os.path.join(HERE, "blender_scene.py"), encoding="utf-8").read())
 
 SKIP = ("외부_참고", "소품_화분")
-FALLBACK = {"beech": (0.80, 0.62, 0.42), "cutting_board": (0.84, 0.68, 0.48), "ceiling_tile": (0.93, 0.93, 0.92),
-            "window_glass": (0.80, 0.90, 0.92), "roller_blind": (0.90, 0.88, 0.83), "apron_r": (0.75, 0.25, 0.25),
-            "apron_n": (0.2, 0.3, 0.5)}
-def srgb(c): return (c * 12.92) if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+sys.path.insert(0, HERE)
+import palette
 def mat_color(m):
-    if m.name in FALLBACK: return FALLBACK[m.name], (0.45 if "glass" in m.name else 1.0)
-    try:
-        b = m.node_tree.nodes["Principled BSDF"]; c = b.inputs["Base Color"].default_value
-        return tuple(srgb(x) for x in c[:3]), 1.0
-    except Exception: return (0.8, 0.8, 0.8), 1.0
+    c, al, ko = palette.color_of(m)
+    return c, al
 
 for ob in bpy.data.objects:
     for md in ob.modifiers:
