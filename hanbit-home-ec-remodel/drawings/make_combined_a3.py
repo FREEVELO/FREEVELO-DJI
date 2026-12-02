@@ -21,7 +21,9 @@ LIST = [("C-00", "표지 · 개요 · 도면 목록", "-"),
         ("C-02", "바닥 설비 평면도 (급배수·전원) + 3D", "2D 1/75"),
         ("C-03", "천장 평면도 (후드·덕트·조명·공조) + 3D", "2D 1/75"),
         ("C-04", "학생 조리 아일랜드 상세 + 3D", "2D 1/30"),
-        ("C-05", "벽 A·B 전개도 (제빵 오븐 카운터) + 3D", "2D 1/75")]
+        ("C-05", "벽 A·B 전개도 (제빵 오븐 카운터) + 3D", "2D 1/75"),
+        ("C-06", "실사 렌더링 — 전경", "-"),
+        ("C-07", "실사 렌더링 — 아일랜드 · 칠판 방향 · 오븐 카운터", "-")]
 
 def frame(no, title, scale):
     o = [f'<rect x="10" y="10" width="{PW-20}" height="{PH-20}" fill="none" stroke="#000" stroke-width="0.8"/>',
@@ -71,15 +73,15 @@ for i, (k, v) in enumerate(rows):
     y = 37 + i * 7.6
     o.append(f'<text x="{RX}" y="{y}" font-size="2.3" fill="#555">{k}</text><text x="{RX+22}" y="{y}" font-size="2.35">{v}</text>')
     o.append(f'<line x1="{RX}" y1="{y+2.6}" x2="{RX+RW-2}" y2="{y+2.6}" stroke="#ddd" stroke-width="0.2"/>')
-o += panel(RX - 2, 117, RW + 2, 52, "도면 목록")
+o += panel(RX - 2, 117, RW + 2, 62, "도면 목록")
 for i, (no, t, sc) in enumerate(LIST):
-    y = 127 + i * 7
+    y = 126 + i * 6.6
     o.append(f'<text x="{RX}" y="{y}" font-size="2.5" font-weight="700">{no}</text><text x="{RX+12}" y="{y}" font-size="2.3">{t}</text><text x="{RX+RW-2}" y="{y}" font-size="2.1" text-anchor="end" fill="#555">{sc}</text>')
-o += panel(RX - 2, 173, RW + 2, 59, "약점 · 확인 필요")
+o += panel(RX - 2, 183, RW + 2, 49, "약점 · 확인 필요")
 for i, t in enumerate(["치수는 사진 추정 — 실측 후 전 도면 수정", "아일랜드 8조 바닥 배수 매립: 기존 배수관 위치 확인",
                        "인덕션 9 + 오븐 8: 수전 용량 증설 검토 (공사비 미포함)", "후드 배기구는 중정 쪽 외벽 — 옹벽 쪽 불가 판단",
                        "오븐 증기 처리 방식은 기종 선정 시 확인", "해충 유입 경로는 방제업체 진단 선행", "색상은 예시 — 실제 제품 견본으로 확정"]):
-    o.append(f'<text x="{RX}" y="{183 + i * 7.2:.1f}" font-size="2.3">· {t}</text>')
+    o.append(f'<text x="{RX}" y="{192.5 + i * 5.9:.1f}" font-size="2.2">· {t}</text>')
 o += m3.legend_svg(16, 240, cols=3, colw=93, fs=2.25)
 page(o)
 
@@ -101,6 +103,30 @@ std("A-02", "C-02", LIST[2][1], "2D 1/75", "iso_island", "iso_room_ne", "3D 아�
 std("A-03", "C-03", LIST[3][1], "2D 1/75", "iso_room_sw", "iso_island", "3D 후드·덕트 배치", "3D 아일랜드 후드")
 std("A-04", "C-04", LIST[4][1], "2D 1/30", "iso_island", None, "3D 조리 아일랜드")
 std("A-05", "C-05", LIST[5][1], "2D 1/75", "iso_oven", None, "3D 벽 B 오븐 카운터")
+
+# ---- C-06, C-07 실사 렌더링
+import base64 as _b64
+IMG = os.path.join(HERE, "..", "img")
+def photo(fn, x, y, w, h, cap):
+    d = _b64.b64encode(open(os.path.join(IMG, fn), "rb").read()).decode()
+    return [f'<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{d}"/>',
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#333" stroke-width="0.3"/>',
+            f'<text x="{x}" y="{y + h + 5:.1f}" font-size="2.6">{cap}</text>']
+RN = "실사 렌더링(Blender Cycles + 사진 텍스처, 후보정)은 설계 의도를 보여 주는 개념 이미지입니다. 자재 색·질감은 예시이며 실제 제품과 다를 수 있습니다."
+o = frame("C-06", "실사 렌더링 — 전경", "-")
+o += photo("overview.jpg", 16, 27, 388, 214, "전경 — 칠판 쪽 모서리에서, 눈높이 1.6 m. 조리 아일랜드 8조, 양쪽 벽 제빵 오븐 카운터, 뒤쪽 밀폐 수납장")
+o.append(f'<text x="16" y="254" font-size="2.3" fill="#555">{RN}</text>')
+page(o)
+o = frame("C-07", "실사 렌더링 — 아일랜드 · 칠판 방향 · 오븐 카운터", "-")
+o += photo("station.jpg", 16, 27, 190, 112, "조리 아일랜드 근접 — 언더마운트 싱크, 구즈넥 수전, 2구 인덕션, 스툴")
+o += photo("back.jpg", 214, 27, 190, 112, "뒤쪽에서 칠판 방향 — 아일랜드 8조와 교사 시연대, 후드 9대")
+o += photo("wide.jpg", 16, 148, 190, 98, "대각선 — 벽 오븐 카운터(제빵 오븐 4대씩)와 아일랜드")
+o += m3.legend_svg(214, 152, cols=2, colw=95, fs=2.25)
+o.append('<text x="214" y="208" font-size="2.3" fill="#555">렌더링은 실사 재질 기준이라 마감 범례 색과</text>')
+o.append('<text x="214" y="212.5" font-size="2.3" fill="#555">조금 다를 수 있습니다.</text>')
+o.append(f'<text x="214" y="222" font-size="2.1" fill="#555">{RN[:46]}</text>')
+o.append(f'<text x="214" y="226" font-size="2.1" fill="#555">{RN[46:]}</text>')
+page(o)
 
 html = ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>한빛중 가정실습실 통합 도면집 A3</title>'
         '<style>@page{size:A3 landscape;margin:0}body{margin:0}.pg{width:420mm;height:297mm;page-break-after:always;overflow:hidden}</style></head><body>'
