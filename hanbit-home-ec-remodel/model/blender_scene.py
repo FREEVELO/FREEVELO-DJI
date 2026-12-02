@@ -344,43 +344,35 @@ def counters(side):
     sw = ln / 4
     for i in range(4):
         sx0 = x0 + i * sw
-        sk, ind, prep = sx0 + 0.55, sx0 + 1.55, sx0 + 2.35
-        # undermount sink
-        sink_cut(ctop, sk, ym, 0.52, 0.38)
-        # gooseneck faucet
-        fx, fy = sk, yb + s * 0.07
-        cyl(0.022, 0.03, M["sts"], fx, fy, TOP, seg=24)
-        cyl(0.012, 0.32, M["sts"], fx, fy, TOP, seg=16)
-        b = box(0.022, 0.2, 0.022, M["sts"], fx, fy + s * 0.1, TOP + 0.31, bv=0.008)
-        cyl(0.011, 0.07, M["sts"], fx, fy + s * 0.2, TOP + 0.25, seg=16)
-        # induction 2 zone
-        box(0.58, 0.5, 0.008, M["black"], ind, ym, TOP, bv=0.002)
-        for dx in (-0.14, 0.14):
-            ring = cyl(0.095, 0.0012, M["grille"], ind + dx, ym, TOP + 0.008, seg=48)
-            cyl(0.088, 0.0016, M["black"], ind + dx, ym, TOP + 0.008, seg=48)
-        # props
-        if i % 2 == 0:
-            cyl(0.12, 0.12, M["sts"], ind - 0.14, ym, TOP + 0.009, seg=48)
-            cyl(0.125, 0.008, M["sts"], ind - 0.14, ym, TOP + 0.129, seg=48)
-            cyl(0.015, 0.03, M["rubber"], ind - 0.14, ym, TOP + 0.137, seg=12)
-        else:
-            cyl(0.13, 0.05, M["black"], ind + 0.14, ym, TOP + 0.009, seg=48)
-            box(0.25, 0.03, 0.02, M["rubber"], ind + 0.14 + 0.25, ym, TOP + 0.045, bv=0.006)
-        box(0.42, 0.3, 0.018, M["board_w"], prep, ym + s * 0.02, TOP, bv=0.004)
-        cyl(0.05, 0.14, M["sts"], prep + 0.42, yb + s * 0.09, TOP, seg=24)            # utensil crock
-        for k, dx in enumerate((-0.015, 0.012, 0.0)):
-            cyl(0.006, 0.26, M["wood"] if k != 1 else M["rubber"], prep + 0.42 + dx, yb + s * 0.09 + dx, TOP + 0.05, seg=8)
-        cyl(0.035, 0.18, M["soap"], sk - 0.36, yb + s * 0.07, TOP, seg=24)
-        cyl(0.012, 0.04, M["paper"], sk - 0.36, yb + s * 0.07, TOP + 0.18, seg=12)
-        # station number plate on backsplash
-        box(0.15, 0.008, 0.15, colors[i], sx0 + 2.75, yb + s * 0.02, TOP + 0.05, bv=0.003)
-        # suspended canopy hood + duct
-        hy = ym
-        box(0.9, 0.6, 0.08, M["sts"], ind, hy, 1.68, bv=0.004)
-        box(0.9, 0.6, 0.06, M["sts"], ind, hy, 1.76, bv=0.004)
-        box(0.84, 0.54, 0.002, M["grille"], ind, hy, 1.679, bv=0)
-        box(0.26, 0.26, H - 1.82, M["sts"], ind, hy, 1.82, bv=0.004)
-        box(0.5, 0.06, 0.004, M["led"], ind, hy, 1.677, bv=0)    # hood task light
+        if i in (0, 2):   # 세척 구역: 대형 싱크 2조
+            for sk in (sx0 + 0.6, sx0 + 1.35):
+                sink_cut(ctop, sk, ym, 0.6, 0.42)
+                fx, fy = sk, yb + s * 0.07
+                cyl(0.022, 0.03, M["sts"], fx, fy, TOP, seg=24)
+                cyl(0.012, 0.32, M["sts"], fx, fy, TOP, seg=16)
+                box(0.022, 0.2, 0.022, M["sts"], fx, fy + s * 0.1, TOP + 0.31, bv=0.008)
+                cyl(0.011, 0.07, M["sts"], fx, fy + s * 0.2, TOP + 0.25, seg=16)
+            cyl(0.035, 0.18, M["soap"], sx0 + 0.18, yb + s * 0.07, TOP, seg=24)
+            cyl(0.012, 0.04, M["paper"], sx0 + 0.18, yb + s * 0.07, TOP + 0.18, seg=12)
+            # dish drying rack
+            box(0.5, 0.35, 0.02, M["stsdark"], sx0 + 2.2, ym, TOP, bv=0.003)
+            for k in range(5): box(0.004, 0.3, 0.12, M["sts"], sx0 + 2.0 + k * 0.1, ym, TOP + 0.02, bv=0)
+            for k in range(3): cyl(0.11, 0.012, M["paper"], sx0 + 2.05 + k * 0.1, ym, TOP + 0.03, seg=32).rotation_euler = (0, math.pi / 2.3, 0)
+        else:             # 가전 구역: 컨벡션 오븐 / 전기밥솥
+            if side:
+                for k in range(2):
+                    ox = sx0 + 0.6 + k * 0.85
+                    box(0.6, 0.55, 0.45, M["sts"], ox, ym, TOP, bv=0.006)
+                    box(0.42, 0.01, 0.3, M["black"], ox - 0.05, ym + s * 0.28, TOP + 0.08, bv=0.003)
+                    box(0.06, 0.012, 0.3, M["stsdark"], ox + 0.24, ym + s * 0.28, TOP + 0.08, bv=0.002)
+            else:
+                for k in range(2):
+                    cyl(0.17, 0.25, M["ac"], sx0 + 0.6 + k * 0.6, ym, TOP, seg=48)
+                    cyl(0.16, 0.04, M["stsdark"], sx0 + 0.6 + k * 0.6, ym, TOP + 0.25, seg=48)
+            box(0.42, 0.3, 0.018, M["board_w"], sx0 + 2.2, ym + s * 0.02, TOP, bv=0.004)
+            cyl(0.05, 0.14, M["sts"], sx0 + 2.6, yb + s * 0.09, TOP, seg=24)
+            for k, dx in enumerate((-0.015, 0.012, 0.0)):
+                cyl(0.006, 0.26, M["wood"] if k != 1 else M["rubber"], sx0 + 2.6 + dx, yb + s * 0.09 + dx, TOP + 0.05, seg=8)
     # pedal bins
     for j in range(2):
         bx = x1 + 0.35 + j * 0.42; by = y_in + s * 0.45
@@ -462,28 +454,64 @@ def stool(x, y):
     cyl(0.018, 0.6, M["sts"], x, y, 0.0, seg=16)
     t = cyl(0.17, 0.014, M["sts"], x, y, 0.25, seg=48)
     cyl(0.2, 0.012, M["stsdark"], x, y, 0.0, seg=48)
-def table(x, y, idx):
-    tw, td, th = 1.6, 1.1, 0.8
-    box(tw, td, 0.035, M["top"], x, y, th - 0.035, bv=0.006)
-    box(tw - 0.06, td - 0.06, 0.06, M["sts"], x, y, th - 0.095, bv=0.003)
+COLS = [M["red"], M["yellow"], M["blue"], M["green"]]
+def island(x, y, idx, inward):
+    """학생 조리 아일랜드 1.2(x) × 1.8(y): 싱크 + 2구 인덕션 + 후드. inward=+1이면 싱크가 +y쪽"""
+    ix, iy = 1.2, 1.8
     for a in (-1, 1):
-        for b in (-1, 1): box(0.04, 0.04, th - 0.1, M["sts"], x + a * (tw / 2 - 0.06), y + b * (td / 2 - 0.06), 0, bv=0.004)
-    box(tw - 0.12, td - 0.12, 0.02, M["sts"], x, y, 0.25, bv=0.003)
-    box(0.2, 0.14, 0.006, M["stsdark"], x, y, 0, bv=0.002)            # floor pop-up outlet
-    for a, b in ((-0.42, -1), (0.42, -1), (-0.42, 1), (0.42, 1)): stool(x + a, y + b * 0.78)
-    box(0.42, 0.28, 0.018, M["board_w"], x - 0.35, y + 0.12, th, bv=0.004)
-    bowl(0.15, 0.08, M["sts"], x + 0.35, y - 0.15, th)
-    if idx % 3 == 0: bowl(0.11, 0.06, M["sts"], x + 0.05, y - 0.25, th)
+        for b in (-1, 1): cyl(0.025, 0.15, M["sts"], x + a * (ix / 2 - 0.07), y + b * (iy / 2 - 0.07), 0, seg=16)
+    box(ix - 0.04, iy - 0.04, 0.68, M["sts"], x, y, 0.15, bv=0.003)
+    nd = 3
+    for a in (-1, 1):
+        for j in range(nd):
+            dy = y - iy / 2 + (j + 0.5) * iy / nd
+            box(0.018, iy / nd - 0.008, 0.64, M["doorAcc"] if j == 1 else M["door"], x + a * (ix / 2 - 0.011), dy, 0.16, bv=0.002)
+            box(0.022, 0.14, 0.014, M["stsdark"], x + a * (ix / 2 + 0.002), dy, 0.74, bv=0.003)
+    top = box(ix + 0.04, iy + 0.04, 0.04, M["top"], x, y, TOP - 0.04, bv=0.005)
+    sy, hy = y + inward * 0.5, y - inward * 0.5
+    sink_cut(top, x, sy, 0.48, 0.4)
+    fx, fy = x + 0.42, sy
+    cyl(0.022, 0.03, M["sts"], fx, fy, TOP, seg=24)
+    cyl(0.012, 0.32, M["sts"], fx, fy, TOP, seg=16)
+    box(0.18, 0.022, 0.022, M["sts"], fx - 0.09, fy, TOP + 0.31, bv=0.008)
+    cyl(0.011, 0.07, M["sts"], fx - 0.18, fy, TOP + 0.25, seg=16)
+    cyl(0.032, 0.17, M["soap"], x + 0.45, sy + inward * 0.22, TOP, seg=24)
+    # induction
+    box(0.58, 0.5, 0.008, M["black"], x, hy, TOP, bv=0.002)
+    for dx in (-0.14, 0.14):
+        cyl(0.095, 0.0012, M["grille"], x + dx, hy, TOP + 0.008, seg=48)
+        cyl(0.088, 0.0016, M["black"], x + dx, hy, TOP + 0.008, seg=48)
+    if idx % 2 == 0:
+        cyl(0.12, 0.12, M["sts"], x - 0.14, hy, TOP + 0.009, seg=48)
+        cyl(0.125, 0.008, M["sts"], x - 0.14, hy, TOP + 0.129, seg=48)
+        cyl(0.015, 0.03, M["rubber"], x - 0.14, hy, TOP + 0.137, seg=12)
+    else:
+        cyl(0.13, 0.05, M["black"], x + 0.14, hy, TOP + 0.009, seg=48)
+        box(0.03, 0.25, 0.02, M["rubber"], x + 0.14, hy + inward * 0.25, TOP + 0.045, bv=0.006)
+    # prep
+    box(0.4, 0.28, 0.018, M["board_w"], x - 0.15, y, TOP, bv=0.004)
+    bowl(0.13, 0.07, M["sts"], x + 0.3, y + 0.05, TOP)
+    # island number plate
+    box(0.012, 0.14, 0.14, COLS[idx % 4], x - ix / 2 - 0.016, y, 0.58, bv=0.002)
+    # hood
+    box(0.9, 0.68, 0.08, M["sts"], x, hy, 1.68, bv=0.004)
+    box(0.9, 0.68, 0.06, M["sts"], x, hy, 1.76, bv=0.004)
+    box(0.84, 0.62, 0.002, M["grille"], x, hy, 1.679, bv=0)
+    box(0.26, 0.26, H - 1.82, M["sts"], x, hy, 1.82, bv=0.004)
+    box(0.06, 0.5, 0.004, M["led"], x, hy, 1.677, bv=0)
+    # stools along long sides
+    for a in (-1, 1):
+        for b in (-0.4, 0.4): stool(x + a * 0.85, y + b)
 k = 0
-for tx in (4.6, 7.0, 9.4, 11.8):
-    for ty in (3.25, 5.75): table(tx, ty, k); k += 1
+for tx in (4.2, 6.6, 9.0, 11.4):
+    for ty, inward in ((3.0, 1), (6.0, -1)): island(tx, ty, k, inward); k += 1
 
 # ---------------------------------------------------------------- ceiling services
 LEDS = [(x, y) for y in (1.6, 3.5, 5.5, 7.4) for x in (1.8, 4.2, 6.6, 9.0, 11.4, 13.6)]
 for x, y in LEDS:
     box(1.2, 0.2, 0.03, M["frame"], x, y, H - 0.03, bv=0.003)
     box(1.17, 0.17, 0.002, M["led"], x, y, H - 0.032, bv=0)
-for x, y in ((4.5, 2.5), (10.5, 2.5), (4.5, 6.5), (10.5, 6.5)):
+for x, y in ((5.4, 1.8), (10.2, 1.8), (5.4, 7.2), (10.2, 7.2)):
     box(0.95, 0.95, 0.05, M["ac"], x, y, H - 0.05, bv=0.01)
     box(0.42, 0.42, 0.004, M["grille"], x, y, H - 0.054, bv=0)
     for a in (-1, 1):
@@ -555,7 +583,7 @@ scn.camera = cam
 VIEWDEF = {   # pos, look-at, focal mm, shift_y, two-point (vertical lines straight)
     "overview": ((0.6, 7.55, 1.62), (12.5, 2.4, 1.2), 18, -0.06, True),
     "back":     ((14.25, 4.5, 1.6), (0.0, 4.5, 1.2), 19, -0.05, True),
-    "station":  ((6.6, 2.75, 1.5), (9.6, 0.25, 0.95), 26, 0.0, False),
+    "station":  ((7.55, 4.35, 1.55), (9.1, 6.2, 0.95), 24, 0.0, False),
     "wide":     ((13.95, 7.7, 1.7), (2.0, 1.6, 1.1), 18, -0.07, True),
 }
 for v in VIEWS:
