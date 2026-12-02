@@ -57,7 +57,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <header class="band hero"><div class="wrap">
 <h1>한빛중학교 가정실습실 리모델링안 — 해충이 숨을 곳·먹을 것·들어올 길을 없앤 실습실</h1>
 <p class="sub">현장 사진 13장과 영상 1개를 바탕으로 만든 개념 설계와 3D 렌더링입니다. 양쪽 벽 조리 스테이션 8개, 교사 시연대, 오픈형 실습대 8개, 밀폐형 수납 벽으로 구성했습니다.</p>
-<div class="meta"><span>작성 2026-12-02</span><span>실 규모 추정 약 15 × 9 m (실측 필요)</span><span>렌더링: 개념용 3D 모델, 시공 도면 아님</span></div>
+<div class="meta"><span>작성 2026-12-02</span><span>실 규모 추정 약 15 × 9 m (실측 필요)</span><span>렌더링: Blender Cycles 실사 렌더(개념 모델), 시공 도면 아님</span></div>
 <figure><img src="img/overview.jpg" alt="리모델링 후 가정실습실 전경 3D 렌더: 양쪽 벽 흰색 하부장과 스테인리스 후드, 중앙 실습대 8개"></figure>
 </div></header>
 
@@ -101,7 +101,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 </div></section>
 
 <section class="band" id="render"><div class="wrap">
-<h2>렌더링</h2>
+<h2>렌더링: 눈높이(1.6 m)에서 본 리모델링 후 모습</h2>
 <div class="grid2">
 <figure class="card"><img src="img/back.jpg" alt="뒤쪽에서 앞 칠판 방향으로 본 렌더"><figcaption>뒤쪽에서 칠판 방향: 교사 시연대 위 오버헤드 카메라를 TV 2대로 송출해 시연을 공유합니다.</figcaption></figure>
 <figure class="card"><img src="img/station.jpg" alt="조리 스테이션 근접 렌더"><figcaption>조리 스테이션: 일체형 싱크, 2구 인덕션, 천장 매달림 후드, 스테인리스 다리 위 하부장. 스테이션마다 색 번호판이 있습니다.</figcaption></figure>
@@ -150,7 +150,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <li>교실 조도·환기 기준: 학교보건법 시행규칙 제3조와 별표 2 <span class="tag">확인 필요</span></li>
 <li>가스 조리기구와 실내 NO₂ 관련 연구 <span class="tag">확인 필요</span></li>
 <li>하부장 다리 띄움, 코브 마감, 무이음 바닥: 식품위생 시설에서 쓰는 해충 방제 설계 관행 <span class="tag">출처 확인 필요</span></li>
-<li>3D 렌더링: three.js로 직접 만든 개념 모델 (저장소 <code>hanbit-home-ec-remodel/model/</code>)</li>
+<li>3D 렌더링: Blender 5.3 Cycles 경로추적으로 직접 모델링·렌더한 개념 이미지. 자재 색과 질감은 예시이며 실제 제품 사양이 아님 (스크립트 <code>hanbit-home-ec-remodel/model/blender_scene.py</code>)</li>
 </ul>
 </div></section>
 
