@@ -344,4 +344,5 @@ def build():
         open(os.path.join(HERE, f"A-0{i+1}.svg"), "w", encoding="utf-8").write(svg)
     print("ok", len(pages))
 
-build()
+if __name__ == "__main__":
+    build()
