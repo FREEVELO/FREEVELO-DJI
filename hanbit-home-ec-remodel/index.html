@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한빛중 가정실습실 리모델링안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 설계 제안서 — 차분, 단정, 근거 중심
+   IDEA: 건축 프레젠테이션 보드 (렌더 + 평면 + 사양표)
+   PICTURE: 첫 화면 전체를 채우는 3D 렌더, 아래 라벨 평면도
+   COLOUR and TYPE: 차콜 지면 + 세이지(새 실습실 색) + 오렌지(현재 실 벽색 = 위험 표시), IBM Plex Sans KR
+   LAYOUT: 풀폭 렌더 밴드 → 약점 → 진단표 → 렌더 갤러리 → 평면 → 사양 → 단계 → 근거 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181a);--ink:light-dark(#1d2224,#e7ecea);--mute:light-dark(#5d6669,#9aa5a2);--line:light-dark(#dfe4e2,#2c3335);--sage:#5f8f78;--sage2:light-dark(#e6efea,#1f2b26);--risk:#d2702f;--risk2:light-dark(#fbeee4,#33241a);--deep:#1f2a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 18px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.hero{background:var(--deep);color:#eef3f1;padding-bottom:0}
+.hero .sub{color:#b9c8c2;font-size:17px;max-width:62ch}
+.hero figure{margin:28px 0 0}
+.hero img{width:100%;display:block;border-radius:6px 6px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#a9bab4;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--sage2);outline:2px solid var(--sage)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+ul{margin:0;padding-left:1.2em}li{margin:4px 0;max-width:72ch}
+.warn{background:var(--risk2)}
+.warn li::marker{color:var(--risk)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{margin:0}
+.card img{width:100%;display:block;border-radius:6px;border:1px solid var(--line)}
+.card figcaption{font-size:14px;color:var(--mute);padding-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.r{color:var(--risk);font-weight:600}
+td.g{color:var(--sage);font-weight:600}
+.tag{display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:4px;background:var(--risk2);color:var(--risk);white-space:nowrap}
+.fig{position:relative;min-height:360px;border:1px solid var(--line);border-radius:6px;background:light-dark(#fafbfa,#1b1f20)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.pillars div{border-top:3px solid var(--sage);padding-top:12px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;max-width:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.small{font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="wrap">
+<h1>한빛중학교 가정실습실 리모델링안 — 해충이 숨을 곳·먹을 것·들어올 길을 없앤 실습실</h1>
+<p class="sub">현장 사진 13장과 영상 1개를 바탕으로 만든 개념 설계와 3D 렌더링입니다. 양쪽 벽 조리 스테이션 8개, 교사 시연대, 오픈형 실습대 8개, 밀폐형 수납 벽으로 구성했습니다.</p>
+<div class="meta"><span>작성 2026-12-02</span><span>실 규모 추정 약 15 × 9 m (실측 필요)</span><span>렌더링: 개념용 3D 모델, 시공 도면 아님</span></div>
+<figure><img src="img/overview.jpg" alt="리모델링 후 가정실습실 전경 3D 렌더: 양쪽 벽 흰색 하부장과 스테인리스 후드, 중앙 실습대 8개"></figure>
+</div></header>
+
+<nav class="scroll" aria-label="목차">
+<a href="#weak">먼저 짚을 약점</a><a href="#now">현황 진단</a><a href="#principle">설계 원칙</a><a href="#render">렌더링</a><a href="#plan">평면 배치</a><a href="#spec">변경 사양</a><a href="#phase">단계별 추진</a><a href="#ref">근거·확인 필요</a>
+</nav>
+
+<section class="band warn" id="weak"><div class="wrap">
+<h2>먼저 짚을 약점: 리모델링만으로는 쥐·해충이 해결되지 않을 수 있습니다</h2>
+<ul>
+<li><b>유입 경로가 아직 확인되지 않았습니다.</b> 시공 전에 방제업체 진단(유입 경로, 서식처, 배설 흔적)부터 받아야 어디를 막을지 정할 수 있습니다.</li>
+<li><b>반지하일 가능성이 있습니다.</b> 한쪽 창 밖이 바로 석축 옹벽입니다(사진 IMG_4283·4277). 그렇다면 습기와 외부 유입에 취약합니다. <span class="tag">확인 필요</span></li>
+<li><b>문제가 건물 전체에 걸쳐 있을 수 있습니다.</b> 인접 급식실, 배관 샤프트, 천장 속에서 들어온다면 이 실만 고쳐도 다시 들어옵니다.</li>
+<li><b>운영 문제는 시설로 해결되지 않습니다.</b> 창대 위 학생 작품, 조리대 위 조리도구, 교탁 주변 박스는 상시 적치 상태입니다(IMG_4281·4280). 실습 후 음식물 반출과 정리 규칙이 함께 있어야 합니다.</li>
+<li><b>가스를 인덕션으로 바꾸면 전기 용량을 늘려야 합니다.</b> 2구 인덕션 9대를 동시에 쓰면 수십 kW가 필요합니다(대당 약 3~7 kW로 추정). 수전 용량 검토가 먼저입니다. <span class="tag">확인 필요</span></li>
+<li><b>치수는 사진으로 추정했습니다.</b> 약 15 × 9 m(교실 1.5칸 규모)로 보았습니다. 렌더는 배치와 분위기를 보여 주는 개념 모델입니다.</li>
+</ul>
+</div></section>
+
+<section class="band" id="now"><div class="wrap">
+<h2>현황 진단: 틈, 흡습 목재, 열린 바닥 트렌치가 은신처가 되고 있습니다</h2>
+<table class="stack"><thead><tr><th>부위</th><th>현재 상태 (사진 근거)</th><th>위생 리스크</th></tr></thead><tbody>
+<tr><td>싱크 하부장</td><td>문짝 하단 표면재가 벗겨지고 부풀어 있음 (IMG_4287·4276)</td><td class="r">MDF가 물을 먹어 썩고, 틈과 냄새가 생겨 바퀴벌레가 숨음</td></tr>
+<tr><td>하부장 걸레받이</td><td>바닥과 하부장 사이 틈, 밑을 청소할 수 없음</td><td class="r">쥐 이동로, 음식 부스러기가 쌓임</td></tr>
+<tr><td>바닥 금속 트렌치</td><td>실습대 열 사이 바닥에 금속 덮개 트렌치 (IMG_4286·4275)</td><td class="r">덮개 틈으로 음식물이 들어가고, 내부는 청소할 수 없는 서식처가 됨</td></tr>
+<tr><td>배관·관통부</td><td>가스 호스, 급수관, 순간온수기 배관이 벽에 노출되어 있음 (IMG_4287·4279)</td><td class="r">밀봉되지 않은 관통부가 벽 속 유입 경로가 됨</td></tr>
+<tr><td>상판–창대</td><td>상판과 창대 석재가 따로 놀아 이음매가 생김</td><td class="r">물때와 곰팡이, 부스러기 적체</td></tr>
+<tr><td>환기</td><td>소형 벽부형 환기팬 몇 대뿐, 조리대 위 후드 없음</td><td class="r">조리 연기와 습기가 남아 결로와 곰팡이를 키움</td></tr>
+<tr><td>실습대</td><td>하부가 칸막이 수납이고 마감 틈이 많음</td><td class="r">부스러기가 쌓이고 닦기 어려움</td></tr>
+<tr><td>벽·바닥</td><td>페인트 오염과 박리, 테라조 바닥과 벽이 직각으로 만남</td><td class="r">모서리 오염이 쌓이고 물청소가 어려움</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="principle" style="background:var(--sage2)"><div class="wrap">
+<h2>설계 원칙: 세 가지를 동시에 끊습니다</h2>
+<div class="pillars">
+<div><h3>들어올 길 차단</h3><ul><li>모든 배관 관통부를 슬리브와 실런트로 밀봉</li><li>창에 방충망, 출입문 하부에 도어씰</li><li>바닥 트렌치는 밀폐하거나 철거하고 팝업 콘센트로 교체</li></ul></div>
+<div><h3>숨을 곳 제거</h3><ul><li>하부장은 스테인리스 다리 150 mm 띄움 (밑까지 밀대 청소)</li><li>바닥은 에폭시 또는 우레탄 무이음, 벽과 만나는 곳은 100 mm 곡면(코브)</li><li>상판과 백스플래시는 일체형으로, 창대까지 이음매 없이</li></ul></div>
+<div><h3>먹을 것 차단</h3><ul><li>식재료는 유리문 밀폐 수납장과 밀폐용기, 빌트인 냉장고 2대</li><li>페달식 뚜껑 쓰레기통, 음식물은 당일 반출</li><li>식기는 소독보관고에 보관, 상판 위 상시 적치 금지</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="render"><div class="wrap">
+<h2>렌더링</h2>
+<div class="grid2">
+<figure class="card"><img src="img/back.jpg" alt="뒤쪽에서 앞 칠판 방향으로 본 렌더"><figcaption>뒤쪽에서 칠판 방향: 교사 시연대 위 오버헤드 카메라를 TV 2대로 송출해 시연을 공유합니다.</figcaption></figure>
+<figure class="card"><img src="img/station.jpg" alt="조리 스테이션 근접 렌더"><figcaption>조리 스테이션: 일체형 싱크, 2구 인덕션, 천장 매달림 후드, 스테인리스 다리 위 하부장. 스테이션마다 색 번호판이 있습니다.</figcaption></figure>
+<figure class="card"><img src="img/wide.jpg" alt="뒤쪽 모서리에서 본 대각선 렌더"><figcaption>대각선 뷰: 오픈형 스테인리스 프레임 실습대 8개. 하부 칸막이 대신 선반 한 단만 두어 바로 닦을 수 있습니다.</figcaption></figure>
+<figure class="card"><img src="img/overview.jpg" alt="앞쪽에서 본 전경 렌더"><figcaption>전경: 벽은 밝은 웜화이트, 기둥과 칠판 벽은 세이지색으로 마감해 현재의 짙은 오렌지보다 오염이 잘 보이게 했습니다.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>평면 배치 (개념, 약 15 × 9 m)</h2>
+<div class="fig" style="aspect-ratio:15/9.6;min-height:0;width:100%"><svg id="planfig" role="img" aria-label="실습실 평면 배치도"></svg></div>
+<p class="small" style="margin-top:10px">출입문 위치는 사진으로 확인되지 않아 표시하지 않았습니다. 손 씻기 전용 세면대는 출입문 옆에 두는 것을 권장합니다.</p>
+</div></section>
+
+<section class="band" id="spec" style="background:var(--sage2)"><div class="wrap">
+<h2>변경 사양</h2>
+<table class="stack"><thead><tr><th>항목</th><th>현재</th><th>변경</th><th>위생 효과</th></tr></thead><tbody>
+<tr><td>하부장</td><td>MDF 문짝, 바닥 직접 설치</td><td>STS304 몸체, HPL 문짝, 다리 150 mm</td><td class="g">흡습 부패 없음, 하부 청소 가능</td></tr>
+<tr><td>상판</td><td>인조대리석 + 별도 창대</td><td>일체형 상판, 백스플래시와 창대를 이음매 없이</td><td class="g">이음매 적체 제거</td></tr>
+<tr><td>싱크</td><td>오버마운트 볼</td><td>언더마운트 또는 일체형 STS 볼, 배수 트랩, 거름망</td><td class="g">테두리 틈 제거, 배수구 유입 차단</td></tr>
+<tr><td>가열</td><td>가스레인지 2구, 순간온수기(가스)</td><td>2구 인덕션 × 9, 전기온수기 또는 중앙급탕</td><td class="g">연소가스와 노출 가스 배관 제거</td></tr>
+<tr><td>환기</td><td>소형 벽부형 팬</td><td>스테이션별 매달림 후드 + 덕트 배기, 급기는 전열교환기</td><td class="g">습기와 결로를 줄여 곰팡이 억제</td></tr>
+<tr><td>바닥</td><td>테라조 + 금속 트렌치</td><td>에폭시 또는 우레탄 무이음 + 100 mm 코브, 트렌치 밀폐</td><td class="g">물청소 가능, 서식처 제거</td></tr>
+<tr><td>실습대</td><td>칸막이 하부 수납형</td><td>STS 오픈 프레임 + 선반 1단, 바닥 팝업 콘센트</td><td class="g">부스러기 적체 제거</td></tr>
+<tr><td>수납</td><td>목재 유리장 + 목재 하부장</td><td>밀폐 개스킷 수납장, 밀폐 걸레받이, 빌트인 냉장고 2대, 식기소독보관고</td><td class="g">식재료 접근 차단</td></tr>
+<tr><td>창·문</td><td>방충망 여부 불명</td><td>전 창 방충망, 문 하부 도어씰</td><td class="g">외부 유입 차단</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="phase"><div class="wrap">
+<h2>단계별 추진: 예산이 부족하면 1단계만으로도 효과가 큽니다</h2>
+<ol class="steps">
+<li><b>진단과 밀봉 (저비용)</b> — 방제업체 진단, 배관 관통부·하부장 틈 밀봉, 방충망·도어씰 설치, 바닥 트렌치 밀폐, 적치물 정리, 정기 모니터링 트랩 설치</li>
+<li><b>습식 구역 교체</b> — 하부장을 STS 다리형으로, 상판·싱크를 일체형으로 교체</li>
+<li><b>가열·환기 설비</b> — 전기 용량 증설, 인덕션 전환, 후드와 배기 덕트, 가스 배관과 순간온수기 철거</li>
+<li><b>마감과 가구</b> — 무이음 바닥과 코브, 벽 도장, 실습대·수납장 교체, 시연대와 TV 송출</li>
+</ol>
+<p class="small">공사비는 실측, 설비 용량 검토, 견적을 거쳐야 나옵니다. 이 문서에는 금액을 넣지 않았습니다.</p>
+</div></section>
+
+<section class="band" id="ref" style="background:var(--sage2)"><div class="wrap">
+<h2>근거·확인 필요</h2>
+<ul>
+<li>현황 진단: 제공된 현장 사진 IMG_4275~4287과 영상 IMG_4288 (직접 관찰)</li>
+<li>학교 소독 의무 주기: 감염병예방법 시행령 제24조와 시행규칙 별표 7 <span class="tag">확인 필요</span></li>
+<li>교실 조도·환기 기준: 학교보건법 시행규칙 제3조와 별표 2 <span class="tag">확인 필요</span></li>
+<li>가스 조리기구와 실내 NO₂ 관련 연구 <span class="tag">확인 필요</span></li>
+<li>하부장 다리 띄움, 코브 마감, 무이음 바닥: 식품위생 시설에서 쓰는 해충 방제 설계 관행 <span class="tag">출처 확인 필요</span></li>
+<li>3D 렌더링: three.js로 직접 만든 개념 모델 (저장소 <code>hanbit-home-ec-remodel/model/</code>)</li>
+</ul>
+</div></section>
+
+<script>{
+const s=document.getElementById('planfig');
+const L=15,W=9.6;
+const items=[
+ // [x,z,w,d,fill,label]
+ [1.6,0,11.6,0.65,'#e9ece9','조리 스테이션 ①~④ (싱크·인덕션·후드)'],
+ [1.6,8.95,11.6,0.65,'#e9ece9','조리 스테이션 ⑤~⑧'],
+ [14.4,0.9,0.6,7.8,'#dfe8e3',''],
+ [1.45,3.5,0.9,2.6,'#5f8f78','시연대'],
+ [0,2.7,0.08,4.2,'#7a8b86',''],
+];
+const tables=[];for(const x of [4.6,7.0,9.4,11.8])for(const z of [3.4,6.2])tables.push([x-0.8,z-0.55,1.6,1.1]);
+const draw=()=>{const r=s.parentElement.getBoundingClientRect(),Wp=r.width,Hp=r.height;if(!Wp)return;const k=Math.min(Wp/(L+0.4),Hp/(W+0.4));const ox=(Wp-L*k)/2,oy=(Hp-W*k)/2;
+ const X=v=>ox+v*k,Y=v=>oy+v*k,small=Wp<520;let h='';
+ h+=`<rect x="${X(0)}" y="${Y(0)}" width="${L*k}" height="${W*k}" fill="none" stroke="#7a8b86" stroke-width="3"/>`;
+ for(const [x,z,w,d,f] of items)h+=`<rect x="${X(x)}" y="${Y(z)}" width="${w*k}" height="${d*k}" fill="${f}" stroke="#9aa5a2"/>`;
+ for(let i=0;i<8;i++){const side=i<4?0:1,j=i%4,x=1.6+j*2.9;const zz=side?8.95:0;
+  h+=`<rect x="${X(x+0.35)}" y="${Y(zz+0.1)}" width="${0.6*k}" height="${0.45*k}" fill="#b8c0c4"/><rect x="${X(x+1.45)}" y="${Y(zz+0.08)}" width="${0.6*k}" height="${0.5*k}" fill="#222"/>`;}
+ for(const [x,z,w,d] of tables){h+=`<rect x="${X(x)}" y="${Y(z)}" width="${w*k}" height="${d*k}" fill="#fff" stroke="#5f8f78" stroke-width="1.5" rx="2"/>`;
+  for(const [a,b] of [[0.35,-0.25],[1.25,-0.25],[0.35,1.35],[1.25,1.35]])h+=`<circle cx="${X(x+a)}" cy="${Y(z+b)}" r="${0.17*k}" fill="#c9a272"/>`;}
+ h+=`<rect x="${X(14.4)}" y="${Y(4.3)}" width="${0.6*k}" height="${1.0*k}" fill="#aab1b6"/>`;
+ h+=`<circle cx="${X(13.55)}" cy="${Y(0.35)}" r="${0.18*k}" fill="#5b7f70"/><circle cx="${X(13.97)}" cy="${Y(0.35)}" r="${0.18*k}" fill="#555"/>`;
+ const fs=small?11:13,t=(x,y,str,a='middle',c='currentColor')=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${a}" fill="${c}">${str}</text>`;
+ h+=`<g style="fill:currentColor">`;
+ h+=t(X(7.4),Y(1.25),small?'조리 ①~④':items[0][5]);
+ h+=t(X(7.4),Y(8.6),small?'조리 ⑤~⑧':items[1][5]);
+ h+=t(X(8.2),Y(4.8)+4,small?'실습대 8':'실습대 8조 (오픈 프레임 · 바닥 팝업 콘센트)');
+ h+=`<text x="${X(1.9)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" fill="#fff" transform="rotate(-90 ${X(1.9)} ${Y(4.8)})">시연대</text>`;
+ h+=`<text x="${X(0.45)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${X(0.45)} ${Y(4.8)})">칠판 · TV 2대</text>`;
+ h+=`<text x="${X(14.1)}" y="${Y(4.8)}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${X(14.1)} ${Y(4.8)})">${small?'수납·냉장':'밀폐 수납장 · 냉장고 2'}</text>`;
+ h+=`</g>`;s.innerHTML=h;};
+const ro=new ResizeObserver(draw);ro.observe(s.parentElement);draw();
+}</script>
+</body></html>
