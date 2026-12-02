@@ -232,7 +232,6 @@ M = {
 }
 
 for _k, _args in {
-    "floor": ("epoxy_floor_tex", "painted_concrete_02", 3.0, dict(tint=(0.36, 0.38, 0.37), var=(0.88, 1.08), rough=(0.3, 0.6), nor=0.15, coat=0.15)),
     "wall": ("plaster_tex", "painted_plaster_wall", 2.0, dict(tint=(0.80, 0.78, 0.73), var=(0.9, 1.05), rough=(0.75, 0.95), nor=0.35)),
     "accent": ("sage_tex", "painted_plaster_wall", 2.0, dict(tint=(0.36, 0.50, 0.42), var=(0.9, 1.05), rough=(0.75, 0.95), nor=0.35)),
     "wood": ("beech_tex", "kitchen_wood", 0.8, dict(rough=(0.35, 0.6), nor=0.3, coat=0.25)),
@@ -254,6 +253,28 @@ M["poster_r"] = mat("poster_red", (0.60, 0.10, 0.08), rough=0.6); M["poster_b"] 
 M["ink"] = mat("ink", (0.25, 0.25, 0.25), rough=0.7)
 M["towel"] = brick_mat("towel_check", (0.82, 0.82, 0.80), (0.80, 0.80, 0.78), (0.50, 0.12, 0.12), 0.025, 0.025, rough=0.95, mort=0.004, bump=0.05)
 M["cork"] = mat("cork", (0.48, 0.33, 0.18), rough=0.9, noise=0.6, bump=0.5, scale=150)
+
+def terrazzo_mat():
+    m, nt, b = node_mat("terrazzo")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 140; vo.inputs["Randomness"].default_value = 1.0
+    nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(vo.outputs["Color"], bw.inputs[0])
+    rp = nt.nodes.new("ShaderNodeValToRGB"); cr = rp.color_ramp; cr.interpolation = "CONSTANT"
+    cr.elements[0].position = 0.0; cr.elements[0].color = (0.10, 0.10, 0.10, 1)
+    cr.elements[1].position = 0.88; cr.elements[1].color = (0.78, 0.78, 0.76, 1)
+    e = cr.elements.new(0.10); e.color = (0.42, 0.42, 0.40, 1)
+    nt.links.new(bw.outputs[0], rp.inputs["Fac"])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 0.15
+    nt.links.new(rp.outputs["Color"], mx.inputs[6]); nt.links.new(nz.outputs["Color"], mx.inputs[7])
+    nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.28; b.inputs["Coat Weight"].default_value = 0.35; b.inputs["Coat Roughness"].default_value = 0.12
+    return m
+M["floor"] = terrazzo_mat()
+M["oak"] = wood_mat("oak_existing", (0.70, 0.52, 0.32), (0.62, 0.45, 0.27))
+M["stop"] = mat("sts_top", (0.74, 0.75, 0.76), rough=0.24, metal=1.0, aniso=0.5, noise=0.05, scale=3)
 
 col = bpy.data.collections.new("room"); scn.collection.children.link(col)
 
@@ -358,7 +379,8 @@ for x0, x1 in [(0, L)]:
 box(L, 0.04, 0.1, M["cove"], L / 2, 0.02, 0, bv=0.01); box(L, 0.04, 0.1, M["cove"], L / 2, W - 0.02, 0, bv=0.01)
 box(0.04, W, 0.1, M["cove"], 0.02, W / 2, 0, bv=0.01); box(0.04, W, 0.1, M["cove"], L - 0.02, W / 2, 0, bv=0.01)
 # floor zone lines (inlaid)
-for y in (2.15, W - 2.15): box(L - 3.6, 0.06, 0.002, M["cove"], L / 2 + 0.9, y, 0, bv=0)
+box(11.0, 0.30, 0.003, M["sts"], 8.1, W / 2, 0, bv=0)          # 기존 바닥 트렌치 → 배관 후 STS 밀폐 커버
+box(0.30, 4.2, 0.003, M["sts"], 13.6, 2.4, 0, bv=0)
 
 WINS = [(2.0, 5.6), (6.4, 10.0), (10.8, 12.6)]
 SILL, HEAD = 1.12, 2.40
@@ -401,26 +423,21 @@ OVENS_X = []
 def counters(side):
     global TAG; TAG = "벽카운터"
     y_in = W if side else 0.0; s = -1 if side else 1
-    x0, x1 = 1.85, 13.2
+    x0, x1 = 4.6, 10.6
     ln = x1 - x0; cx = (x0 + x1) / 2
     yb, yf = y_in + s * CB, y_in + s * CF
     ym = (yb + yf) / 2; d = CF - CB
     # legs
-    x = x0 + 0.06
-    while x < x1:
-        for dy in (0.06, d - 0.06): cyl(0.022, 0.15, M["sts"], x, yb + s * dy, 0, seg=16)
-        x += 0.6
-    box(ln, d - 0.03, 0.66, M["sts"], cx, ym - s * 0.015, 0.15, bv=0.003)
-    n = round(ln / 0.6); dw = ln / n
-    for i in range(n):
-        dx = x0 + (i + 0.5) * dw
-        box(dw - 0.006, 0.018, 0.64, M["doorAcc"] if i % 5 == 0 else M["door"], dx, yf - s * 0.004, 0.16, bv=0.002)
-        box(0.14, 0.022, 0.014, M["stsdark"], dx, yf + s * 0.012, 0.74, bv=0.003)
-    ctop = box(ln + 0.02, d + 0.03, 0.04, M["top"], cx, ym + s * 0.015, TOP - 0.04, bv=0.004)
-    box(ln, 0.015, SILL - TOP, M["top"], cx, yb + s * 0.008, TOP, bv=0)  # integrated backsplash
+    for kx in range(5):   # STS 오픈 작업대 다리 (전체 높이)
+        x = x0 + 0.04 + kx * (ln - 0.08) / 4
+        for dy in (0.04, d - 0.04): box(0.04, 0.04, TOP - 0.04, M["sts"], x, yb + s * dy, 0, bv=0.003)
+    box(ln - 0.04, d - 0.06, 0.02, M["sts"], cx, ym, 0.22, bv=0.002)                       # 하부 선반
+    box(ln, 0.03, 0.08, M["sts"], cx, yf - s * 0.015, TOP - 0.12, bv=0.003)                # 앞 레일
+    ctop = box(ln + 0.02, d + 0.03, 0.04, M["stop"], cx, ym + s * 0.015, TOP - 0.04, bv=0.004)
+    box(ln, 0.015, 0.10, M["stop"], cx, yb + s * 0.008, TOP, bv=0.002)                    # STS 백스플래시 H100
     colors = [M["red"], M["yellow"], M["blue"], M["green"]]
-    sw = ln / 4
-    for i in range(4):        # 벽 카운터: 제빵 오븐 4대 (컨벡션, 4~5단 트레이)
+    sw = ln / 2
+    for i in range(2):        # 벽 카운터: 제빵 오븐 2대 (컨벡션, 4단 트레이)
         TAG = f"제빵오븐_{'B' if side else 'A'}{i + 1}"
         ox = x0 + (i + 0.5) * sw; OVENS_X.append(ox) if side == 0 else None
         ow, od, oh = 0.75, 0.62, 0.58
@@ -434,7 +451,7 @@ def counters(side):
         for o in list(col.objects)[-3:]: o.rotation_euler = (math.pi / 2, 0, 0)
         # 냉각 랙 + 반죽 볼 (작업 공간)
         TAG = "벽카운터_소품"
-        rx = ox + 0.9 if i < 3 else ox - 0.9
+        rx = ox + 0.95 if i == 0 else ox - 0.95
         box(0.45, 0.33, 0.02, M["stsdark"], rx, ym, TOP, bv=0.003)
         for gx in range(5): box(0.004, 0.31, 0.012, M["sts"], rx - 0.2 + gx * 0.1, ym, TOP + 0.02, bv=0)
         box(0.42, 0.3, 0.012, M["tray"], rx, ym, TOP + 0.032, bv=0.003)
@@ -471,9 +488,7 @@ d = 0.6; xs = L - d / 2; y0, y1 = 1.0, W - 1.0; n = 12; cw = (y1 - y0) / n
 box(d, y1 - y0, 0.1, M["cove"], xs, (y0 + y1) / 2, 0, bv=0)
 for i in range(n):
     yc = y0 + (i + 0.5) * cw
-    if i in (5, 6):
-        continue
-    box(d, cw - 0.006, 1.15, M["doorAcc"] if i % 4 == 0 else M["door"], xs, yc, 0.1, bv=0.003)
+    box(d, cw - 0.006, 1.15, M["oak"], xs, yc, 0.1, bv=0.003)
     box(d, cw - 0.006, 1.2, M["door"], xs, yc, 1.27, bv=0.003)            # carcass upper
     box(0.01, cw - 0.12, 1.06, M["glass"], L - d - 0.006, yc, 1.34, bv=0)
     box(0.016, cw - 0.04, 0.06, M["frame"], L - d - 0.006, yc, 1.29, bv=0.002)
@@ -484,12 +499,10 @@ for i in range(n):
         box(0.5, cw - 0.06, 0.012, M["top"], xs, yc, sz, bv=0)
         for k in range(3):
             box(0.22, 0.14, 0.16 + 0.03 * (k % 2), M["ac"], xs + 0.05, yc - 0.17 + k * 0.17, sz + 0.012, bv=0.01)
-# built-in fridges
-for k in range(2):
-    yc = y0 + (5.5 + k) * cw
-    box(d, cw - 0.01, 2.3, M["sts"], xs, yc, 0.1, bv=0.006)
-    box(0.03, 0.025, 0.9, M["stsdark"], L - d - 0.02, yc + (0.25 if k == 0 else -0.25), 0.9, bv=0.008)
-box(d, cw * 2, 0.12, M["door"], xs, y0 + 6 * cw, 2.4, bv=0.003)
+# existing refrigerator (reused) at front corner
+box(0.70, 0.72, 1.80, M["ac"], 0.38, 8.55, 0.02, bv=0.012)
+box(0.012, 0.70, 0.004, M["grille"], 0.735, 8.55, 1.22, bv=0)
+box(0.02, 0.03, 0.5, M["stsdark"], 0.75, 8.25, 1.3, bv=0.006); box(0.02, 0.03, 0.4, M["stsdark"], 0.75, 8.25, 0.7, bv=0.006)
 # UV dish sterilizer cabinet in corner
 box(0.6, 0.75, 1.8, M["sts"], L - 0.3, 0.55, 0.1, bv=0.006)
 box(0.01, 0.6, 0.9, M["glass"], L - 0.605, 0.55, 0.95, bv=0)
@@ -593,18 +606,18 @@ clk = cyl(0.16, 0.04, M["rubber"], 0.0, 0.0, 0, seg=48); clk.rotation_euler = (0
 clk.location = (0.035, W / 2, 2.40)
 c2 = cyl(0.145, 0.042, M["paper"], 0.0, 0.0, 0, seg=48); c2.rotation_euler = (0, math.pi / 2, 0); c2.location = (0.055, W / 2, 2.40)
 # fire extinguisher
-cyl(0.075, 0.5, M["red"], 0.18, W - 0.35, 0.02, seg=32); cyl(0.03, 0.08, M["rubber"], 0.18, W - 0.35, 0.52, seg=16)
+cyl(0.075, 0.5, M["red"], 0.18, 7.95, 0.02, seg=32); cyl(0.03, 0.08, M["rubber"], 0.18, 7.95, 0.52, seg=16)
 # teacher demo island
 dx, dy = 2.0, W / 2
-for a in (-0.38, 0.38):
-    for b in (-1.22, 1.22): cyl(0.025, 0.15, M["sts"], dx + a, dy + b, 0, seg=16)
-box(0.88, 2.56, 0.7, M["doorAcc"], dx, dy, 0.15, bv=0.004)
-itop = box(0.96, 2.66, 0.04, M["top"], dx, dy, TOP - 0.04, bv=0.004)
+for a in (-0.42, 0.42):
+    for b in (-1.27, 1.27): box(0.04, 0.04, TOP - 0.04, M["sts"], dx + a, dy + b, 0, bv=0.003)
+box(0.86, 2.56, 0.02, M["sts"], dx, dy, 0.22, bv=0.002)
+box(0.86, 0.62, TOP - 0.26, M["sts"], dx, dy + 0.7, 0.22, bv=0.003)
+box(0.018, 0.6, 0.56, M["doorAcc"], dx + 0.44, dy + 0.7, 0.24, bv=0.002)
+itop = box(0.94, 2.64, 0.04, M["stop"], dx, dy, TOP - 0.04, bv=0.004)
 box(0.52, 0.6, 0.008, M["black"], dx, dy - 0.6, TOP, bv=0.002)
 sink_cut(itop, dx, dy + 0.7, 0.42, 0.48)
 cyl(0.012, 0.32, M["sts"], dx - 0.3, dy + 0.7, TOP, seg=16)
-hood(dx, dy - 0.6)
-cyl(0.04, 0.07, M["rubber"], dx + 0.32, dy - 0.3, 1.65, seg=24)   # overhead demo camera
 box(0.35, 0.25, 0.02, M["board_w"], dx + 0.05, dy + 0.1, TOP, bv=0.004)
 bowl(0.14, 0.08, M["sts"], dx - 0.1, dy - 0.15, TOP)
 
@@ -632,17 +645,19 @@ def island(x, y, idx, inward):
     """학생 조리 아일랜드 1.2(x) × 1.8(y): 싱크 + 2구 인덕션 + 후드. inward=+1이면 싱크가 +y쪽"""
     global TAG; TAG = f"조리아일랜드_{idx + 1}"
     ix, iy = 1.2, 1.8
-    for a in (-1, 1):
-        for b in (-1, 1): cyl(0.025, 0.15, M["sts"], x + a * (ix / 2 - 0.07), y + b * (iy / 2 - 0.07), 0, seg=16)
-    box(ix - 0.04, iy - 0.04, 0.68, M["sts"], x, y, 0.15, bv=0.003)
-    nd = 3
-    for a in (-1, 1):
-        for j in range(nd):
-            dy = y - iy / 2 + (j + 0.5) * iy / nd
-            box(0.018, iy / nd - 0.008, 0.64, M["doorAcc"] if j == 1 else M["door"], x + a * (ix / 2 - 0.011), dy, 0.16, bv=0.002)
-            box(0.022, 0.14, 0.014, M["stsdark"], x + a * (ix / 2 + 0.002), dy, 0.74, bv=0.003)
-    top = box(ix + 0.04, iy + 0.04, 0.04, M["top"], x, y, TOP - 0.04, bv=0.005)
     sy, hy = y + inward * 0.5, y - inward * 0.5
+    for a in (-1, 1):
+        for b in (-1, 1):
+            box(0.04, 0.04, TOP - 0.04, M["sts"], x + a * (ix / 2 - 0.04), y + b * (iy / 2 - 0.04), 0, bv=0.003)
+            cyl(0.024, 0.012, M["rubber"], x + a * (ix / 2 - 0.04), y + b * (iy / 2 - 0.04), 0, seg=12)
+    box(ix - 0.08, iy - 0.08, 0.02, M["sts"], x, y, 0.22, bv=0.002)                          # 하부 선반 (오픈)
+    for b in (-1, 1): box(ix, 0.03, 0.08, M["sts"], x, y + b * (iy / 2 - 0.015), TOP - 0.12, bv=0.003)
+    for a in (-1, 1): box(0.03, iy, 0.08, M["sts"], x + a * (ix / 2 - 0.015), y, TOP - 0.12, bv=0.003)
+    box(ix - 0.1, 0.62, TOP - 0.26, M["sts"], x, sy, 0.22, bv=0.003)                         # 싱크 하부장 (배관 은폐)
+    for a in (-1, 1):
+        box(0.018, 0.6, 0.56, M["doorAcc"], x + a * (ix / 2 - 0.05), sy, 0.24, bv=0.002)
+        box(0.022, 0.14, 0.014, M["stsdark"], x + a * (ix / 2 - 0.035), sy, 0.72, bv=0.003)
+    top = box(ix + 0.04, iy + 0.04, 0.04, M["stop"], x, y, TOP - 0.04, bv=0.005)
     sink_cut(top, x, sy, 0.48, 0.4)
     faucet(x, sy + inward * 0.29, -inward)
     cyl(0.032, 0.17, M["soap"], x + 0.45, sy + inward * 0.22, TOP, seg=24)
@@ -662,9 +677,7 @@ def island(x, y, idx, inward):
     box(0.4, 0.28, 0.018, M["board_w"], x - 0.15, y, TOP, bv=0.004)
     bowl(0.13, 0.07, M["sts"], x + 0.3, y + 0.05, TOP)
     # island number plate
-    box(0.012, 0.14, 0.14, COLS[idx % 4], x - ix / 2 - 0.016, y, 0.58, bv=0.002)
-    # hood
-    hood(x, hy)
+    box(0.012, 0.12, 0.12, COLS[idx % 4], x - ix / 2 + 0.035, sy + 0.2, 0.5, bv=0.002)
     props_island(x, y, hy, sy, inward, idx)
     # stools along long sides
     for a in (-1, 1):
@@ -685,7 +698,8 @@ for x, y in ((5.4, 1.8), (10.2, 1.8), (5.4, 7.2), (10.2, 7.2)):
     for a in (-1, 1):
         box(0.7, 0.08, 0.004, M["rubber"], x, y + a * 0.36, H - 0.053, bv=0)
         box(0.08, 0.7, 0.004, M["rubber"], x + a * 0.36, y, H - 0.053, bv=0)
-for x in (3.0, 7.5, 12.0): box(0.6, 0.6, 0.02, M["grille"], x, W / 2 + 0.7, H - 0.02, bv=0.004)
+for x, y in ((6.0, 3.0), (6.0, 6.0), (10.8, 3.0), (10.8, 6.0)):   # 덕트형 천장 환기팬
+    box(0.46, 0.46, 0.03, M["ac"], x, y, H - 0.03, bv=0.004); box(0.36, 0.36, 0.004, M["grille"], x, y, H - 0.034, bv=0)
 for x, y in ((2.5, 4.5), (7.0, 1.6), (7.0, 7.4), (11.5, 4.5)): cyl(0.06, 0.04, M["ac"], x, y, H - 0.04, seg=32)
 
 # ---------------------------------------------------------------- exterior

@@ -13,10 +13,10 @@
 <text x="302" y="284.4" font-size="2.4" fill="#555">비고</text><text x="320" y="284.4" font-size="2.5" font-weight="400">사진 기반 추정 치수 — 실측 후 수정, 시공도 아님</text>
 <line x1="318" y1="249" x2="318" y2="287" stroke="#000" stroke-width="0.15"/>
 <text x="18" y="257" font-size="2.6" font-weight="700">주기</text>
-<text x="18" y="262.0" font-size="2.4">1. 아일랜드 싱크는 가운데 통로 쪽에 두어 배수 본관 1개(중앙 트렌치, 점선 D)로 모은다. 기울기 1/50 이상.</text>
-<text x="18" y="266.2" font-size="2.4">2. 배수 본관 접속 위치(기존 입상관)는 확인 필요. 접속 불가 시 싱크별 배수 펌프 대안 검토.</text>
-<text x="18" y="270.4" font-size="2.4">3. 트랩은 모두 봉수 보충형 또는 역류방지형. 바닥 관통부는 전부 실런트 밀봉 (해충 유입 차단).</text>
-<text x="18" y="274.6" font-size="2.4">4. 전원: 인덕션·팝업 콘센트는 별도 매립 전선관(E). 오븐은 벽 카운터 하부 전용 회로. 수전 용량 검토 선행.</text>
+<text x="18" y="262.0" font-size="2.4">1. 싱크를 가운데 통로 쪽에 모아 기존 바닥 트렌치 안에 배수·급수·급탕 배관(D·W)을 깔고 STS 밀폐 커버로 덮음. 신규 슬래브 커팅 없음.</text>
+<text x="18" y="266.2" font-size="2.4">2. 배수 기울기 1/50 이상을 트렌치 깊이로 확보할 수 있는지, 기존 배수 입상관 접속 위치는 확인 필요.</text>
+<text x="18" y="270.4" font-size="2.4">3. 트랩은 봉수 보충형. 트렌치 커버 이음매·관통부는 전부 실런트 밀봉 (해충 유입 차단).</text>
+<text x="18" y="274.6" font-size="2.4">4. 전원: 전용 회로 13 (인덕션 9 + 오븐 4). 아일랜드 전원은 트렌치 별도 칸(E). 수전 용량 검토 선행.</text>
 <rect x="50.00" y="43.00" width="310.00" height="190.00" fill="none" stroke="#000" stroke-width="0.1"/>
 <rect x="50.00" y="43.00" width="5.00" height="190.00" fill="#bbb" stroke="#000" stroke-width="0.35"/>
 <rect x="355.00" y="43.00" width="5.00" height="190.00" fill="#bbb" stroke="#000" stroke-width="0.35"/>
@@ -54,16 +54,12 @@
 <rect x="169.00" y="48.00" width="12.00" height="6.00" fill="#ccc" stroke="#000" stroke-width="0.3"/>
 <rect x="257.00" y="48.00" width="12.00" height="6.00" fill="#ccc" stroke="#000" stroke-width="0.3"/>
 <rect x="307.00" y="48.00" width="12.00" height="6.00" fill="#ccc" stroke="#000" stroke-width="0.3"/>
-<rect x="92.00" y="209.00" width="227.00" height="13.00" fill="#f6f6f6" stroke="#999" stroke-width="0.2"/>
-<text x="120.38" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="177.12" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="233.88" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="290.62" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<rect x="92.00" y="54.00" width="227.00" height="13.00" fill="#f6f6f6" stroke="#999" stroke-width="0.2"/>
-<text x="120.38" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="177.12" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="233.88" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
-<text x="290.62" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
+<rect x="147.00" y="209.00" width="120.00" height="13.00" fill="#f6f6f6" stroke="#999" stroke-width="0.2"/>
+<text x="177.00" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
+<text x="237.00" y="215.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
+<rect x="147.00" y="54.00" width="120.00" height="13.00" fill="#f6f6f6" stroke="#999" stroke-width="0.2"/>
+<text x="177.00" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
+<text x="237.00" y="60.50" font-size="2.4" text-anchor="middle" dominant-baseline="middle" fill="#c00">E◆</text>
 <rect x="127.00" y="150.00" width="24.00" height="36.00" fill="#fff" stroke="#999" stroke-width="0.2"/>
 <circle cx="139.00" cy="158.00" r="1.80" fill="none" stroke="#06c" stroke-width="0.35"/>
 <text x="145.40" y="158.00" font-size="2.0" text-anchor="middle" fill="#06c" font-weight="400" dominant-baseline="middle">D·W</text>
@@ -132,10 +128,10 @@
 <line x1="321.00" y1="143.00" x2="321.00" y2="210.00" stroke="#c00" stroke-width="0.35" stroke-dasharray="0.8 0.8"/>
 <rect x="335.00" y="196.00" width="7.00" height="13.00" fill="#fde" stroke="#000" stroke-width="0.4"/>
 <text x="330.00" y="202.00" font-size="2.2" text-anchor="middle" fill="#c00" font-weight="400" dominant-baseline="middle" transform="rotate(-90 330.00 202.00)">분전반</text>
-<text x="219.00" y="132.40" font-size="2.4" text-anchor="middle" fill="#06c" font-weight="400" dominant-baseline="middle">중앙 배수 트렌치 (D) · 급수/급탕 (W) — 슬래브 커팅 약 26 m</text>
+<text x="219.00" y="132.40" font-size="2.4" text-anchor="middle" fill="#06c" font-weight="400" dominant-baseline="middle">기존 바닥 트렌치 재활용 (D·W) — 배관 후 STS 밀폐 커버</text>
 <text x="219.00" y="146.40" font-size="2.2" text-anchor="middle" fill="#c00" font-weight="400" dominant-baseline="middle">전원 매립 전선관 (E) 2열</text>
 <text x="200" y="256" font-size="2.8" font-weight="700">범례</text>
 <text x="200" y="260.5" font-size="2.4" fill="#06c">○ D·W  싱크 배수·냉온수 인출</text>
 <text x="200" y="264.7" font-size="2.4" fill="#06c">- - -  배수 본관 / 분기</text>
-<text x="200" y="268.9" font-size="2.4" fill="#c00">E◆  전용 회로 (인덕션 9, 오븐 8)</text>
+<text x="200" y="268.9" font-size="2.4" fill="#c00">E◆  전용 회로 (인덕션 9, 오븐 4)</text>
 <text x="200" y="273.1" font-size="2.4" fill="#c00">P□  바닥 팝업 콘센트 (아일랜드별 1)</text></svg>
