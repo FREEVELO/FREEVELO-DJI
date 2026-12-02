@@ -147,6 +147,54 @@ def fabric_mat(name, color):
     nt.links.new(mx.outputs[0], out.inputs["Surface"])
     return m
 
+TEXDIR = os.environ.get("TEX", "")
+import numpy as _np
+def _avg_lum(img):
+    px = _np.empty(len(img.pixels), dtype=_np.float32); img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)[::97]
+    return float((0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]).mean()) or 0.5
+def tex_mat(name, tex, size, tint=None, var=(0.86, 1.08), rough=(0.3, 0.6), nor=0.5, metal=0.0, coat=0.0):
+    """Poly Haven 2k 텍스처(상자 투영). size = 텍스처 한 장이 덮는 실제 길이(m). tint 지정 시 명암 변화만 쓰고 색은 tint."""
+    dp = os.path.join(TEXDIR, f"{tex}_diff.jpg")
+    if not (TEXDIR and os.path.exists(dp)): return None
+    m, nt, b = node_mat(name)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1 / size,) * 3
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    def img(path, nc):
+        n = nt.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(path, check_existing=True)
+        if nc: n.image.colorspace_settings.name = "Non-Color"
+        n.projection = "BOX"; n.projection_blend = 0.3
+        nt.links.new(mp.outputs["Vector"], n.inputs["Vector"]); return n
+    d = img(dp, False)
+    if tint is None:
+        nt.links.new(d.outputs["Color"], b.inputs["Base Color"])
+    else:
+        avg = _avg_lum(d.image)
+        bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(d.outputs["Color"], bw.inputs[0])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = avg * 0.6; mr.inputs["From Max"].default_value = avg * 1.4
+        mr.inputs["To Min"].default_value = var[0]; mr.inputs["To Max"].default_value = var[1]
+        nt.links.new(bw.outputs[0], mr.inputs["Value"])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1
+        mx.inputs[6].default_value = (*tint, 1)
+        cv = nt.nodes.new("ShaderNodeCombineColor")
+        for i in range(3): nt.links.new(mr.outputs["Result"], cv.inputs[i])
+        nt.links.new(cv.outputs[0], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    rp = os.path.join(TEXDIR, f"{tex}_rough.jpg")
+    if os.path.exists(rp):
+        r = img(rp, True); rr = nt.nodes.new("ShaderNodeMapRange")
+        rr.inputs["To Min"].default_value = rough[0]; rr.inputs["To Max"].default_value = rough[1]
+        nt.links.new(r.outputs["Color"], rr.inputs["Value"]); nt.links.new(rr.outputs["Result"], b.inputs["Roughness"])
+    else: b.inputs["Roughness"].default_value = sum(rough) / 2
+    np_ = os.path.join(TEXDIR, f"{tex}_nor.jpg")
+    if os.path.exists(np_) and nor:
+        n = img(np_, True); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = nor
+        nt.links.new(n.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Metallic"].default_value = metal
+    if coat: b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = 0.08
+    return m
+
 M = {
     "floor": mat("epoxy_floor", (0.42, 0.44, 0.43), rough=0.22, coat=0.4, noise=0.25, scale=3),
     "cove": mat("cove", (0.34, 0.39, 0.38), rough=0.3),
@@ -182,6 +230,30 @@ M = {
     "rubber": mat("rubber", (0.04, 0.04, 0.04), rough=0.7),
     "apron_r": fabric_mat("apron_r", (0.55, 0.12, 0.12)), "apron_n": fabric_mat("apron_n", (0.08, 0.15, 0.3)),
 }
+
+for _k, _args in {
+    "floor": ("epoxy_floor_tex", "painted_concrete_02", 3.0, dict(tint=(0.36, 0.38, 0.37), var=(0.88, 1.08), rough=(0.3, 0.6), nor=0.15, coat=0.15)),
+    "wall": ("plaster_tex", "painted_plaster_wall", 2.0, dict(tint=(0.80, 0.78, 0.73), var=(0.9, 1.05), rough=(0.75, 0.95), nor=0.35)),
+    "accent": ("sage_tex", "painted_plaster_wall", 2.0, dict(tint=(0.36, 0.50, 0.42), var=(0.9, 1.05), rough=(0.75, 0.95), nor=0.35)),
+    "wood": ("beech_tex", "kitchen_wood", 0.8, dict(rough=(0.35, 0.6), nor=0.3, coat=0.25)),
+    "board_w": ("board_tex", "wood_table_001", 0.9, dict(rough=(0.45, 0.75), nor=0.4)),
+    "stone": ("stone_tex", "stone_wall", 3.0, dict(rough=(0.7, 0.95), nor=1.0)),
+    "brick": ("brick_tex", "large_red_bricks", 2.0, dict(rough=(0.7, 0.95), nor=0.8)),
+}.items():
+    _m = tex_mat(_args[0], _args[1], _args[2], **_args[3])
+    if _m: M[_k] = _m
+# stainless: smudges + anisotropic brushing
+M["sts"] = mat("brushed_steel_v2", (0.80, 0.81, 0.82), rough=0.26, metal=1.0, aniso=0.7, noise=0.06, scale=3)
+M["tomato"] = mat("tomato", (0.55, 0.04, 0.02), rough=0.25, coat=0.6)
+M["carrot"] = mat("carrot", (0.75, 0.25, 0.02), rough=0.55, bump=0.3, scale=80)
+M["egg"] = mat("egg", (0.85, 0.74, 0.60), rough=0.55, noise=0.3, scale=50)
+M["bread"] = mat("bread", (0.48, 0.24, 0.07), rough=0.75, noise=0.9, bump=0.6, scale=25)
+M["flour"] = mat("flour", (0.92, 0.91, 0.88), rough=0.95, bump=0.2, scale=60)
+M["tray"] = mat("baking_tray", (0.12, 0.12, 0.12), rough=0.45, metal=0.6)
+M["poster_r"] = mat("poster_red", (0.60, 0.10, 0.08), rough=0.6); M["poster_b"] = mat("poster_blue", (0.08, 0.22, 0.45), rough=0.6)
+M["ink"] = mat("ink", (0.25, 0.25, 0.25), rough=0.7)
+M["towel"] = brick_mat("towel_check", (0.82, 0.82, 0.80), (0.80, 0.80, 0.78), (0.50, 0.12, 0.12), 0.025, 0.025, rough=0.95, mort=0.004, bump=0.05)
+M["cork"] = mat("cork", (0.48, 0.33, 0.18), rough=0.9, noise=0.6, bump=0.5, scale=150)
 
 col = bpy.data.collections.new("room"); scn.collection.children.link(col)
 
@@ -325,6 +397,7 @@ def long_wall(side):
     for a, b in WINS:
         box(b - a, CB + 0.02, 0.025, M["top"], (a + b) / 2, y_in + s * CB / 2, SILL - 0.025, bv=0.003)
 
+OVENS_X = []
 def counters(side):
     global TAG; TAG = "벽카운터"
     y_in = W if side else 0.0; s = -1 if side else 1
@@ -349,21 +422,33 @@ def counters(side):
     sw = ln / 4
     for i in range(4):        # 벽 카운터: 제빵 오븐 4대 (컨벡션, 4~5단 트레이)
         TAG = f"제빵오븐_{'B' if side else 'A'}{i + 1}"
-        ox = x0 + (i + 0.5) * sw
+        ox = x0 + (i + 0.5) * sw; OVENS_X.append(ox) if side == 0 else None
         ow, od, oh = 0.75, 0.62, 0.58
         box(ow, od, 0.04, M["rubber"], ox, ym, TOP, bv=0.004)                     # feet plinth
         box(ow, od, oh, M["sts"], ox, ym, TOP + 0.04, bv=0.008)
         fy = ym + s * od / 2
         box(0.52, 0.012, 0.42, M["black"], ox - 0.07, fy + s * 0.004, TOP + 0.10, bv=0.004)   # glass door
-        box(0.42, 0.006, 0.32, M["grille"], ox - 0.07, fy + s * 0.009, TOP + 0.15, bv=0)        # trays visible
         box(0.03, 0.03, 0.34, M["stsdark"], ox + 0.17, fy + s * 0.025, TOP + 0.14, bv=0.01)     # handle
         box(0.14, 0.012, 0.48, M["rubber"], ox + 0.29, fy + s * 0.004, TOP + 0.08, bv=0.003)    # control panel
         for k2 in range(3): cyl(0.018, 0.012, M["sts"], 0, 0, 0, seg=24).location = (ox + 0.29, fy + s * 0.012, TOP + 0.45 - k2 * 0.12)
         for o in list(col.objects)[-3:]: o.rotation_euler = (math.pi / 2, 0, 0)
         # 냉각 랙 + 반죽 볼 (작업 공간)
         TAG = "벽카운터_소품"
-        box(0.45, 0.33, 0.02, M["stsdark"], ox + 0.9 if i < 3 else ox - 0.9, ym, TOP, bv=0.003)
-        if i % 2 == 0: bowl(0.16, 0.09, M["sts"], ox - 0.85, ym, TOP)
+        rx = ox + 0.9 if i < 3 else ox - 0.9
+        box(0.45, 0.33, 0.02, M["stsdark"], rx, ym, TOP, bv=0.003)
+        for gx in range(5): box(0.004, 0.31, 0.012, M["sts"], rx - 0.2 + gx * 0.1, ym, TOP + 0.02, bv=0)
+        box(0.42, 0.3, 0.012, M["tray"], rx, ym, TOP + 0.032, bv=0.003)
+        random.seed(i * 7 + side)
+        if (i + side) % 2 == 0:
+            for bxi in range(3):
+                for byi in range(2): ellip(0.045, 0.045, 0.028, M["bread"], rx - 0.13 + bxi * 0.13, ym - 0.07 + byi * 0.14, TOP + 0.044)
+        else:
+            for byi in range(2): ellip(0.15, 0.055, 0.05, M["bread"], rx, ym - 0.07 + byi * 0.14, TOP + 0.044, rot=random.uniform(-0.1, 0.1))
+        if i % 2 == 0:
+            bowl(0.16, 0.09, M["sts"], ox - 0.85, ym, TOP); cyl(0.13, 0.005, M["flour"], ox - 0.85, ym, TOP + 0.06, seg=40)
+            rp = cyl(0.025, 0.42, M["wood"], 0, 0, 0, seg=24); rp.location = (ox - 0.85, ym + 0.12 * (-1 if side else 1) * -1, TOP + 0.025); rp.rotation_euler = (0, math.pi / 2, 0.2)
+        # tea towel on oven handle
+        tw = box(0.14, 0.008, 0.3, M["towel"], ox + 0.17, ym + s * (od / 2 + 0.05), TOP + 0.16, bv=0)
     TAG = "벽카운터"
     # pedal bins
     for j in range(2):
@@ -379,7 +464,6 @@ def counters(side):
             cyl(0.06, 0.1, M["terracotta"], px, py, SILL, seg=24, r2=0.07)
             plant(px, py, SILL + 0.1)
 
-long_wall(0); long_wall(1); counters(0); counters(1)
 
 # ---------------------------------------------------------------- back wall storage (x = L)
 TAG = "수납장_냉장고"
@@ -413,6 +497,88 @@ box(0.01, 0.6, 0.9, M["glass"], L - 0.605, 0.55, 0.95, bv=0)
 for k, m in enumerate([M["apron_r"], M["apron_n"], M["apron_r"]]):
     box(0.015, 0.28, 0.6, m, L - d - 0.02, W - 1.2 - k * 0.32, 1.05, bv=0)
 
+def hood(x, y, w=0.9, d=0.68):
+    box(w, d, 0.05, M["sts"], x, y, 1.68, bv=0.003)
+    me = bpy.data.meshes.new("canopy"); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=0.7071, radius2=0.2475, depth=0.2)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 4, 3, "Z"))
+    bmesh.ops.scale(bm, vec=(w, d, 1), verts=bm.verts); bm.to_mesh(me); bm.free(); me.materials.append(M["sts"])
+    ob = add_obj("canopy", me, None, (x, y, 1.73 + 0.1)); bevel(ob, 0.003, 2)
+    box(w * 0.35, d * 0.36, H - 1.93, M["sts"], x, y, 1.93, bv=0.003)
+    box(w - 0.06, d - 0.06, 0.002, M["grille"], x, y, 1.679, bv=0)
+    for dy_ in (-0.2, 0.2): box(0.05, 0.05, 0.004, M["led"], x + 0.25, y + dy_, 1.677, bv=0)
+
+def faucet(x, y, dirn):
+    """gooseneck: base at (x,y), spout arcs toward +dirn*y"""
+    cyl(0.026, 0.04, M["sts"], x, y, TOP, seg=32)
+    cyl(0.014, 0.26, M["sts"], x, y, TOP + 0.04, seg=24)
+    R0, zc, n = 0.085, TOP + 0.30, 10
+    pts = [(x, y + dirn * (R0 - R0 * math.cos(t)), zc + R0 * math.sin(t)) for t in [i * math.pi / n for i in range(n + 1)]]
+    for a, b in zip(pts, pts[1:]): rod(a, b, 0.013, M["sts"], seg=20)
+    rod(pts[-1], (pts[-1][0], pts[-1][1], pts[-1][2] - 0.06), 0.013, M["sts"], seg=20)
+    rod((x + 0.02, y, TOP + 0.2), (x + 0.09, y, TOP + 0.23), 0.006, M["sts"], seg=10)
+def tomato(x, y, z, r=0.034):
+    me = bpy.data.meshes.new("tom"); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+    bmesh.ops.scale(bm, vec=(1, 1, 0.82), verts=bm.verts)
+    for f in bm.faces: f.smooth = True
+    bm.to_mesh(me); bm.free(); me.materials.append(M["tomato"]); add_obj("tomato", me, None, (x, y, z + r * 0.82))
+    cyl(0.004, 0.01, M["leaf"], x, y, z + r * 1.62, seg=6)
+def ellip(sx, sy, sz, mt, x, y, z, rot=0.0, sub=3):
+    me = bpy.data.meshes.new("el"); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1)
+    bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
+    for f in bm.faces: f.smooth = True
+    bm.to_mesh(me); bm.free(); me.materials.append(mt); ob = add_obj("el", me, None, (x, y, z + sz)); ob.rotation_euler = (0, 0, rot); return ob
+def carrot(x, y, z, rot):
+    ob = cyl(0.018, 0.17, M["carrot"], 0, 0, 0, seg=16, r2=0.004); ob.location = (x, y, z + 0.018); ob.rotation_euler = (math.pi / 2, 0, rot)
+def knife(x, y, z, rot):
+    for (l, w_, h_, mt, off) in ((0.17, 0.026, 0.0025, M["sts"], 0.0), (0.11, 0.022, 0.016, M["rubber"], -0.14)):
+        ob = box(l, w_, h_, mt, 0, 0, 0, bv=0.001 if h_ > 0.01 else 0)
+        ob.location = (x + off * math.cos(rot), y + off * math.sin(rot), z + h_ / 2); ob.rotation_euler = (0, 0, rot)
+def paper(x, y, z, rot, w=0.21, h=0.297):
+    ob = box(w, h, 0.0008, M["paper"], 0, 0, 0, bv=0); ob.location = (x, y, z + 0.0004); ob.rotation_euler = (0, 0, rot)
+    for i in range(6):
+        ln = box(w * (0.75 if i % 3 else 0.5), 0.006, 0.0002, M["ink"], 0, 0, 0, bv=0)
+        ox, oy = -0.01, h / 2 - 0.04 - i * 0.03
+        ln.location = (x + ox * math.cos(rot) - oy * math.sin(rot), y + ox * math.sin(rot) + oy * math.cos(rot), z + 0.0009); ln.rotation_euler = (0, 0, rot)
+def props_island(x, y, hy, sy, inw, idx):
+    random.seed(100 + idx)
+    bx, by = x - 0.15, y
+    for k3 in range(3): tomato(bx - 0.1 + k3 * 0.07 + random.uniform(-0.01, 0.01), by + 0.06 + random.uniform(-0.02, 0.02), TOP + 0.018)
+    knife(bx + 0.02, by - 0.06, TOP + 0.018, random.uniform(-0.3, 0.3))
+    if idx % 2: carrot(x + 0.33, y - 0.2 * inw, TOP, random.uniform(0, 3)); carrot(x + 0.36, y - 0.15 * inw, TOP, random.uniform(0, 3))
+    else:
+        for k3 in range(4): ellip(0.022, 0.022, 0.028, M["egg"], x + 0.25 + (k3 % 2) * 0.05, y + 0.02 + (k3 // 2) * 0.05, TOP + 0.02, sub=2)
+    paper(x - 0.42, y + 0.15 * inw, TOP, random.uniform(-0.25, 0.25))
+    if idx % 3 == 0:
+        bowl(0.11, 0.06, M["sts"], x - 0.35, y - 0.25 * inw, TOP); cyl(0.085, 0.005, M["flour"], x - 0.35, y - 0.25 * inw, TOP + 0.04, seg=32)
+    # towel hanging over island end
+    tw = box(0.012, 0.26, 0.34, M["towel"], x + 0.612, y + random.uniform(-0.3, 0.3), TOP - 0.3, bv=0)
+
+def wall_props():
+    global TAG; TAG = "소품_게시물"
+    # cork notice board + posters on front accent wall (x=0)
+    for (yc, wdt) in ((0.9, 0.9), (W - 0.9, 0.9)):
+        pass
+    box(0.02, 1.2, 0.8, M["cork"], 0.04, 6.95 + 0.0, 1.3, bv=0.004)
+    box(0.024, 1.24, 0.84, M["frame"], 0.035, 6.95, 1.28, bv=0.004)
+    for i, (py, pz, c) in enumerate(((6.62, 1.62, M["poster_r"]), (6.98, 1.58, M["poster_b"]), (7.3, 1.64, M["poster_r"]), (6.75, 1.38, M["poster_b"]), (7.15, 1.36, M["poster_r"]))):
+        box(0.003, 0.21, 0.297, M["paper"], 0.052, py, pz - 0.15, bv=0)
+        box(0.003, 0.19, 0.04, c, 0.054, py, pz + 0.09, bv=0)
+        for j in range(5): box(0.002, 0.16 if j % 2 else 0.12, 0.007, M["ink"], 0.055, py, pz + 0.04 - j * 0.035, bv=0)
+    # safety poster board (framed) near storage on back wall end panel
+    for k3, yy in enumerate((0.95 + 0.0,)):
+        pass
+    # sockets on oven backsplash
+    for side in (0, 1):
+        yb = (CB + 0.012) if side == 0 else (W - CB - 0.012)
+        for ox in OVENS_X:
+            for dxs in (-0.55, 0.55):
+                box(0.085, 0.012, 0.085, M["door"], ox + dxs, yb, TOP + 0.08, bv=0.003)
+                box(0.03, 0.004, 0.03, M["grille"], ox + dxs, yb + (0.007 if side == 0 else -0.007), TOP + 0.108, bv=0)
+    TAG = "기타"
+
+long_wall(0); long_wall(1); counters(0); counters(1); wall_props()
+
 # ---------------------------------------------------------------- front wall (x = 0)
 TAG = "칠판_TV_시연대"
 box(0.03, 6.2, H, M["accent"], 0.015, W / 2, 0, bv=0)
@@ -437,18 +603,30 @@ itop = box(0.96, 2.66, 0.04, M["top"], dx, dy, TOP - 0.04, bv=0.004)
 box(0.52, 0.6, 0.008, M["black"], dx, dy - 0.6, TOP, bv=0.002)
 sink_cut(itop, dx, dy + 0.7, 0.42, 0.48)
 cyl(0.012, 0.32, M["sts"], dx - 0.3, dy + 0.7, TOP, seg=16)
-box(0.9, 0.7, 0.12, M["sts"], dx, dy - 0.6, 1.72, bv=0.004)
-box(0.22, 0.22, H - 1.84, M["sts"], dx, dy - 0.6, 1.84, bv=0.004)
+hood(dx, dy - 0.6)
 cyl(0.04, 0.07, M["rubber"], dx + 0.32, dy - 0.3, 1.65, seg=24)   # overhead demo camera
 box(0.35, 0.25, 0.02, M["board_w"], dx + 0.05, dy + 0.1, TOP, bv=0.004)
 bowl(0.14, 0.08, M["sts"], dx - 0.1, dy - 0.15, TOP)
 
 # ---------------------------------------------------------------- student tables
+def rod(p0, p1, r, mt, seg=12):
+    p0, p1 = Vector(p0), Vector(p1); v = p1 - p0
+    ob = cyl(r, round(v.length, 4), mt, 0, 0, 0, seg=seg)
+    ob.location = (p0 + p1) / 2; ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = v.to_track_quat("Z", "Y")
+    return ob
 def stool(x, y):
-    cyl(0.17, 0.035, M["wood"], x, y, 0.6, seg=48)
-    cyl(0.018, 0.6, M["sts"], x, y, 0.0, seg=16)
-    t = cyl(0.17, 0.014, M["sts"], x, y, 0.25, seg=48)
-    cyl(0.2, 0.012, M["stsdark"], x, y, 0.0, seg=48)
+    x += random.uniform(-0.04, 0.04); y += random.uniform(-0.04, 0.04); a0 = random.uniform(0, 1.57)
+    seat = cyl(0.175, 0.03, M["wood"], x, y, 0.615, seg=48); seat.rotation_euler = (0, 0, a0)
+    if not seat.modifiers: bevel(seat, 0.008, 3)
+    cyl(0.14, 0.02, M["sts"], x, y, 0.595, seg=40)
+    for k2 in range(4):
+        a = a0 + math.pi / 4 + k2 * math.pi / 2
+        rod((x + 0.12 * math.cos(a), y + 0.12 * math.sin(a), 0.6), (x + 0.19 * math.cos(a), y + 0.19 * math.sin(a), 0.012), 0.011, M["sts"])
+        cyl(0.014, 0.012, M["rubber"], x + 0.19 * math.cos(a), y + 0.19 * math.sin(a), 0, seg=12)
+    rr = 0.19 - 0.07 * 0.26 / 0.6; n = 16
+    for k2 in range(n):
+        a, b2 = a0 + k2 * 2 * math.pi / n, a0 + (k2 + 1) * 2 * math.pi / n
+        rod((x + rr * math.cos(a), y + rr * math.sin(a), 0.26), (x + rr * math.cos(b2), y + rr * math.sin(b2), 0.26), 0.008, M["sts"], seg=8)
 COLS = [M["red"], M["yellow"], M["blue"], M["green"]]
 def island(x, y, idx, inward):
     """학생 조리 아일랜드 1.2(x) × 1.8(y): 싱크 + 2구 인덕션 + 후드. inward=+1이면 싱크가 +y쪽"""
@@ -466,11 +644,7 @@ def island(x, y, idx, inward):
     top = box(ix + 0.04, iy + 0.04, 0.04, M["top"], x, y, TOP - 0.04, bv=0.005)
     sy, hy = y + inward * 0.5, y - inward * 0.5
     sink_cut(top, x, sy, 0.48, 0.4)
-    fx, fy = x + 0.42, sy
-    cyl(0.022, 0.03, M["sts"], fx, fy, TOP, seg=24)
-    cyl(0.012, 0.32, M["sts"], fx, fy, TOP, seg=16)
-    box(0.18, 0.022, 0.022, M["sts"], fx - 0.09, fy, TOP + 0.31, bv=0.008)
-    cyl(0.011, 0.07, M["sts"], fx - 0.18, fy, TOP + 0.25, seg=16)
+    faucet(x, sy + inward * 0.29, -inward)
     cyl(0.032, 0.17, M["soap"], x + 0.45, sy + inward * 0.22, TOP, seg=24)
     # induction
     box(0.58, 0.5, 0.008, M["black"], x, hy, TOP, bv=0.002)
@@ -490,11 +664,8 @@ def island(x, y, idx, inward):
     # island number plate
     box(0.012, 0.14, 0.14, COLS[idx % 4], x - ix / 2 - 0.016, y, 0.58, bv=0.002)
     # hood
-    box(0.9, 0.68, 0.08, M["sts"], x, hy, 1.68, bv=0.004)
-    box(0.9, 0.68, 0.06, M["sts"], x, hy, 1.76, bv=0.004)
-    box(0.84, 0.62, 0.002, M["grille"], x, hy, 1.679, bv=0)
-    box(0.26, 0.26, H - 1.82, M["sts"], x, hy, 1.82, bv=0.004)
-    box(0.06, 0.5, 0.004, M["led"], x, hy, 1.677, bv=0)
+    hood(x, hy)
+    props_island(x, y, hy, sy, inward, idx)
     # stools along long sides
     for a in (-1, 1):
         for b in (-0.4, 0.4): stool(x + a * 0.85, y + b)
@@ -529,11 +700,15 @@ for i in range(8):
 # ---------------------------------------------------------------- lighting
 world = bpy.data.worlds.new("w"); scn.world = world; world.use_nodes = True
 wn = world.node_tree; bg = wn.nodes["Background"]
-sky = wn.nodes.new("ShaderNodeTexSky")
-try:
-    sky.sun_elevation = math.radians(32); sky.sun_rotation = math.radians(250)
-except Exception: pass
-wn.links.new(sky.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = 0.35
+_hdr = os.path.join(TEXDIR, "urban_courtyard_02.hdr") if TEXDIR else ""
+if _hdr and os.path.exists(_hdr):
+    env = wn.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(_hdr)
+    wtc = wn.nodes.new("ShaderNodeTexCoord"); wmp = wn.nodes.new("ShaderNodeMapping"); wmp.inputs["Rotation"].default_value = (0, 0, math.radians(110))
+    wn.links.new(wtc.outputs["Generated"], wmp.inputs["Vector"]); wn.links.new(wmp.outputs["Vector"], env.inputs["Vector"])
+    wn.links.new(env.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = 0.9
+else:
+    sky = wn.nodes.new("ShaderNodeTexSky")
+    wn.links.new(sky.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = 0.35
 
 sun_d = bpy.data.lights.new("sun", "SUN"); sun_d.energy = 3.2; sun_d.angle = math.radians(1.0)
 sun_d.color = (1.0, 0.93, 0.84)
@@ -542,7 +717,7 @@ sun.rotation_euler = (math.radians(55), 0, math.radians(200))   # light enters t
 
 for x, y in LEDS:
     ld = bpy.data.lights.new("panel", "AREA"); ld.shape = "RECTANGLE"; ld.size = 1.15; ld.size_y = 0.16
-    ld.energy = 40; ld.color = (1.0, 0.96, 0.9)
+    ld.energy = 30; ld.color = (1.0, 0.96, 0.9)
     lo = bpy.data.objects.new("panel", ld); lo.location = (x, y, H - 0.04); col.objects.link(lo)
 for side in (0, 1):
     y = 0.0 if side == 0 else W
@@ -559,12 +734,12 @@ for side in (0, 1):
 scn.render.engine = "CYCLES"
 cy = scn.cycles
 cy.device = "CPU"
-cy.samples = 40 if Q == "draft" else 160
+cy.samples = 40 if Q == "draft" else 200
 cy.adaptive_threshold = 0.03 if Q == "draft" else 0.012
 cy.use_denoising = True
 try: cy.denoiser = "OPENIMAGEDENOISE"
 except Exception: pass
-cy.max_bounces = 8; cy.diffuse_bounces = 4; cy.glossy_bounces = 4; cy.transmission_bounces = 8
+cy.max_bounces = 10; cy.diffuse_bounces = 6; cy.glossy_bounces = 4; cy.transmission_bounces = 8
 cy.caustics_reflective = False; cy.caustics_refractive = False
 cy.blur_glossy = 1.0
 scn.render.resolution_x = 960 if Q == "draft" else 1600
@@ -573,16 +748,16 @@ scn.render.image_settings.file_format = "JPEG"; scn.render.image_settings.qualit
 try:
     scn.view_settings.view_transform = "AgX"; scn.view_settings.look = "AgX - Medium High Contrast"
 except Exception: pass
-scn.view_settings.exposure = -0.75
+scn.view_settings.exposure = -0.95
 scn.render.threads_mode = "AUTO"
 
 cam_d = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cam_d); col.objects.link(cam)
 scn.camera = cam
 VIEWDEF = {   # pos, look-at, focal mm, shift_y, two-point (vertical lines straight)
-    "overview": ((0.6, 7.55, 1.62), (12.5, 2.4, 1.2), 18, -0.06, True),
-    "back":     ((14.25, 4.5, 1.6), (0.0, 4.5, 1.2), 19, -0.05, True),
-    "station":  ((7.55, 4.35, 1.55), (9.1, 6.2, 0.95), 24, 0.0, False),
-    "wide":     ((13.95, 7.7, 1.7), (2.0, 1.6, 1.1), 18, -0.07, True),
+    "overview": ((0.6, 7.55, 1.58), (12.5, 2.6, 1.2), 22, -0.07, True),
+    "back":     ((14.25, 4.5, 1.58), (0.0, 4.5, 1.2), 22, -0.06, True),
+    "station":  ((7.75, 4.45, 1.5), (9.0, 6.0, 0.92), 30, 0.0, False),
+    "wide":     ((13.95, 7.7, 1.62), (2.0, 1.6, 1.1), 22, -0.07, True),
 }
 for v in VIEWS:
     pos, look, f, shy, two = VIEWDEF[v]
@@ -594,6 +769,8 @@ for v in VIEWS:
     else:
         pitch = math.atan2(dvec.z, math.hypot(dvec.x, dvec.y))
         cam.rotation_euler = (math.pi / 2 + pitch, 0, yaw)
+    cam_d.dof.use_dof = (v == "station")
+    if v == "station": cam_d.dof.focus_distance = (Vector((9.0, 6.0, 0.9)) - Vector(pos)).length * 0.9; cam_d.dof.aperture_fstop = 4.0
     scn.render.filepath = os.path.join(OUT, f"{v}.jpg")
     bpy.ops.render.render(write_still=True)
     print("rendered", v, flush=True)
