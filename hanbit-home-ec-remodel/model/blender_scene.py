@@ -504,7 +504,8 @@ box(0.70, 0.72, 1.80, M["ac"], 0.38, 8.55, 0.02, bv=0.012)
 box(0.012, 0.70, 0.004, M["grille"], 0.735, 8.55, 1.22, bv=0)
 box(0.02, 0.03, 0.5, M["stsdark"], 0.75, 8.25, 1.3, bv=0.006); box(0.02, 0.03, 0.4, M["stsdark"], 0.75, 8.25, 0.7, bv=0.006)
 # UV dish sterilizer cabinet in corner
-box(0.6, 0.75, 1.8, M["sts"], L - 0.3, 0.55, 0.1, bv=0.006)
+M["green_cab"] = mat("existing_green_cabinet", (0.20, 0.55, 0.22), rough=0.4)
+box(0.6, 0.75, 1.8, M["green_cab"], L - 0.3, 0.55, 0.1, bv=0.006)
 box(0.01, 0.6, 0.9, M["glass"], L - 0.605, 0.55, 0.95, bv=0)
 # aprons on hooks at end panel
 for k, m in enumerate([M["apron_r"], M["apron_n"], M["apron_r"]]):
@@ -612,12 +613,8 @@ dx, dy = 2.0, W / 2
 for a in (-0.42, 0.42):
     for b in (-1.27, 1.27): box(0.04, 0.04, TOP - 0.04, M["sts"], dx + a, dy + b, 0, bv=0.003)
 box(0.86, 2.56, 0.02, M["sts"], dx, dy, 0.22, bv=0.002)
-box(0.86, 0.62, TOP - 0.26, M["sts"], dx, dy + 0.7, 0.22, bv=0.003)
-box(0.018, 0.6, 0.56, M["doorAcc"], dx + 0.44, dy + 0.7, 0.24, bv=0.002)
 itop = box(0.94, 2.64, 0.04, M["stop"], dx, dy, TOP - 0.04, bv=0.004)
 box(0.52, 0.6, 0.008, M["black"], dx, dy - 0.6, TOP, bv=0.002)
-sink_cut(itop, dx, dy + 0.7, 0.42, 0.48)
-cyl(0.012, 0.32, M["sts"], dx - 0.3, dy + 0.7, TOP, seg=16)
 box(0.35, 0.25, 0.02, M["board_w"], dx + 0.05, dy + 0.1, TOP, bv=0.004)
 bowl(0.14, 0.08, M["sts"], dx - 0.1, dy - 0.15, TOP)
 
@@ -772,8 +769,29 @@ VIEWDEF = {   # pos, look-at, focal mm, shift_y, two-point (vertical lines strai
     "back":     ((14.25, 4.5, 1.58), (0.0, 4.5, 1.2), 22, -0.06, True),
     "station":  ((7.75, 4.45, 1.5), (9.0, 6.0, 0.92), 30, 0.0, False),
     "wide":     ((13.95, 7.7, 1.62), (2.0, 1.6, 1.1), 22, -0.07, True),
+    "aerial_sw": ((-3.2, -5.4, 11.0), (7.4, 4.4, 0.4), 37, 0.0, False),
+    "aerial_ne": ((18.6, 14.6, 11.0), (7.4, 4.6, 0.4), 37, 0.0, False),
 }
+bpy.context.view_layer.update()
+_ORIG = {o.name: o.hide_render for o in bpy.data.objects}
+def _bb(o):
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]
+_BB = {o.name: _bb(o) for o in bpy.data.objects if o.type == "MESH"}
+def _cut(v):
+    """조감도: 천장·천장설비·외부 건물과 카메라 쪽 벽을 걷어냄"""
+    for o in bpy.data.objects:
+        o.hide_render = _ORIG.get(o.name, False)
+        if not v.startswith("aerial") or o.type != "MESH" or o.hide_render: continue
+        tag = o.get("tag", ""); mn, mx = _BB[o.name]
+        if o.name.endswith("|p") and tag.startswith("외부"): continue          # ground plane stays
+        if tag.startswith("외부"): o.hide_render = True; continue
+        if mn[2] > 2.5 and not tag.startswith("조리아일랜드"): o.hide_render = True; continue
+        if v == "aerial_sw" and (mx[1] <= 0.31 or mx[0] <= 0.12): o.hide_render = True
+        if v == "aerial_ne" and (mn[1] >= W - 0.31 or mn[0] >= L - 0.62): o.hide_render = True
 for v in VIEWS:
+    _cut(v)
+    scn.view_settings.exposure = -1.6 if v.startswith("aerial") else -0.95
     pos, look, f, shy, two = VIEWDEF[v]
     cam.location = pos; cam_d.lens = f; cam_d.sensor_width = 36; cam_d.shift_y = shy
     dvec = Vector(look) - Vector(pos)

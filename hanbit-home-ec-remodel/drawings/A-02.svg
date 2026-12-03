@@ -117,9 +117,7 @@
 <text x="283.00" y="108.00" font-size="2.2" text-anchor="middle" dominant-baseline="middle" fill="#c00">P□</text>
 <line x1="277.00" y1="98.00" x2="277.00" y2="133.00" stroke="#c00" stroke-width="0.3" stroke-dasharray="0.8 0.8"/>
 <rect x="86.20" y="112.00" width="17.60" height="52.00" fill="#fff" stroke="#999" stroke-width="0.2"/>
-<circle cx="95.00" cy="124.00" r="1.80" fill="none" stroke="#06c" stroke-width="0.35"/>
-<line x1="95.00" y1="124.00" x2="95.00" y2="138.00" stroke="#06c" stroke-width="0.5" stroke-dasharray="2 1"/>
-<line x1="95.00" y1="138.00" x2="327.00" y2="138.00" stroke="#06c" stroke-width="0.8" stroke-dasharray="2 1"/>
+<line x1="139.00" y1="138.00" x2="327.00" y2="138.00" stroke="#06c" stroke-width="0.8" stroke-dasharray="2 1"/>
 <line x1="327.00" y1="138.00" x2="327.00" y2="220.00" stroke="#06c" stroke-width="0.8" stroke-dasharray="2 1"/>
 <circle cx="327.00" cy="220.00" r="2.80" fill="none" stroke="#06c" stroke-width="0.5"/>
 <text x="327.00" y="237.00" font-size="2.2" text-anchor="middle" fill="#06c" font-weight="400" dominant-baseline="middle">기존 배수 입상관 접속 (위치 확인 필요)</text>

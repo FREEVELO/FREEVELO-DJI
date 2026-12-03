@@ -16,7 +16,7 @@
 <text x="18" y="262.0" font-size="2.4">1. 학생 조리 아일랜드 8조 (STS 작업대형): 각 싱크 1 + 2구 인덕션 1. 후드 없음 — 천장 환기팬 4대 (A-03).</text>
 <text x="18" y="266.2" font-size="2.4">2. 벽 카운터: STS 오픈 작업대 6 m씩, 제빵 컨벡션 오븐 벽당 2대 (A-05). 나머지 벽면은 비워 청소 동선 확보.</text>
 <text x="18" y="270.4" font-size="2.4">3. 바닥: 기존 테라조 연마·발수 코팅 + 우레탄 코브 H100. 기존 트렌치는 배관 후 STS 밀폐 커버 (점선).</text>
-<text x="18" y="274.6" font-size="2.4">4. 기존 수납장·냉장고·스툴·TV 재사용 (수납장 하부 밀봉 보수). 출입문 위치는 실측 시 확인.</text>
+<text x="18" y="274.6" font-size="2.4">4. 기존 수납장·냉장고·소독고·스툴·TV 재사용. 교사 시연대는 싱크 없음(인덕션만). 출입문 위치는 실측 시 확인.</text>
 <rect x="50.00" y="43.00" width="310.00" height="190.00" fill="none" stroke="#000" stroke-width="0.1"/>
 <rect x="50.00" y="43.00" width="5.00" height="190.00" fill="#bbb" stroke="#000" stroke-width="0.35"/>
 <rect x="355.00" y="43.00" width="5.00" height="190.00" fill="#bbb" stroke="#000" stroke-width="0.35"/>
@@ -176,7 +176,6 @@
 <circle cx="300.00" cy="100.00" r="3.40" fill="none" stroke="#000" stroke-width="0.2"/>
 <rect x="86.20" y="112.00" width="17.60" height="52.00" fill="#e3ece7" stroke="#000" stroke-width="0.45"/>
 <rect x="89.80" y="144.00" width="10.40" height="12.00" fill="#555" stroke="#000" stroke-width="0.3"/>
-<rect x="90.80" y="119.00" width="8.40" height="10.00" fill="#e8eef0" stroke="#000" stroke-width="0.3"/>
 <text x="95.00" y="136.40" font-size="2.0" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle" transform="rotate(-90 95.00 136.40)">교사 시연대</text>
 <rect x="55.00" y="95.00" width="1.60" height="86.00" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <text x="62.00" y="138.00" font-size="2.2" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle" transform="rotate(-90 62.00 138.00)">화이트보드 W4300</text>
@@ -202,8 +201,8 @@
 <text x="62.60" y="60.00" font-size="1.6" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle">(기존)</text>
 <rect x="107.00" y="135.00" width="220.00" height="6.00" fill="none" stroke="#777" stroke-width="0.2" stroke-dasharray="2 1"/>
 <rect x="324.00" y="141.00" width="6.00" height="81.00" fill="none" stroke="#777" stroke-width="0.2" stroke-dasharray="2 1"/>
-<rect x="343.00" y="209.50" width="12.00" height="15.00" fill="#ddd" stroke="#000" stroke-width="0.35"/>
-<text x="349.00" y="217.00" font-size="2.0" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle" transform="rotate(-90 349.00 217.00)">소독고</text>
+<rect x="343.00" y="209.50" width="12.00" height="15.00" fill="#dfe" stroke="#000" stroke-width="0.35"/>
+<text x="349.00" y="217.00" font-size="1.8" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle" transform="rotate(-90 349.00 217.00)">소독고(기존)</text>
 <line x1="55.00" y1="30.00" x2="127.00" y2="30.00" stroke="#000" stroke-width="0.18"/>
 <text x="91.00" y="28.40" font-size="2.2" text-anchor="middle" fill="#000" font-weight="400" dominant-baseline="middle">3,600</text>
 <line x1="127.00" y1="30.00" x2="151.00" y2="30.00" stroke="#000" stroke-width="0.18"/>
